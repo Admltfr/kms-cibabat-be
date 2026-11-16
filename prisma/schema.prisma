@@ -1,0 +1,194 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model Role {
+  id         Int       @id @default(autoincrement())
+  role       String
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  users User[]
+
+  @@map("role")
+}
+
+model User {
+  id             Int       @id @default(autoincrement())
+  nama           String
+  username       String?   @unique
+  email          String?   @unique
+  password       String
+  alamat         String?
+  id_role        Int?
+  id_desa        Int?
+  id_posyandu    Int?
+  status         Boolean?  @default(false)
+  remember_token String?
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+  deleted_at     DateTime?
+
+  role     Role?      @relation(fields: [id_role], references: [id])
+  desa     Desa?      @relation(fields: [id_desa], references: [id])
+  posyandu Posyandu?  @relation(fields: [id_posyandu], references: [id])
+  anak     Anak[]
+  posts    Post[]
+  comments Comment[]
+
+  @@map("users")
+}
+
+model Desa {
+  id         Int       @id @default(autoincrement())
+  name       String?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  users     User[]
+  posyandu  Posyandu[]
+  anak      Anak[]
+  reminders Reminder[]
+
+  @@map("data_desa")
+}
+
+model Posyandu {
+  id         Int       @id @default(autoincrement())
+  nama       String?
+  alamat     String?
+  longitude  String?
+  latitude   String?
+  id_desa    Int?
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  desa  Desa?  @relation(fields: [id_desa], references: [id])
+  users User[]
+  anak  Anak[]
+
+  @@map("data_posyandu")
+}
+
+model Anak {
+  id                      Int       @id @default(autoincrement())
+  nama                    String
+  panggilan               String?
+  tanggal_lahir           DateTime? @db.Date
+  alamat                  String?
+  id_desa                 Int?
+  id_posyandu             Int?
+  id_orang_tua            Int?
+  nama_orang_tua          String?
+  gender                  String?
+  image                   String?
+  berat_terakhir          String?
+  tinggi_terakhir         String?
+  lingkar_kepala_terakhir String?
+  status                  Boolean?  @default(false)
+  created_at              DateTime  @default(now())
+  updated_at              DateTime  @updatedAt
+
+  desa      Desa?           @relation(fields: [id_desa], references: [id])
+  posyandu  Posyandu?       @relation(fields: [id_posyandu], references: [id])
+  orangTua  User?           @relation(fields: [id_orang_tua], references: [id])
+  statistik StatistikAnak[]
+
+  @@map("data_anak")
+}
+
+model StatistikAnak {
+  id                     Int       @id @default(autoincrement())
+  id_anak                Int?
+  tinggi                 Float?
+  berat                  Float?
+  lingkar_kepala         Float?
+  date                   DateTime? @db.Date
+  z_score_tinggi         Float?
+  z_score_berat          Float?
+  z_score_lingkar_kepala Float?
+  status_berat_badan     String?
+  status_tinggi_badan    String?
+  status_lingkar_kepala  String?
+  z_score_gizi           Float?
+  status_gizi            String?
+  created_at             DateTime  @default(now())
+  updated_at             DateTime  @updatedAt
+
+  anak Anak? @relation(fields: [id_anak], references: [id], onDelete: Cascade)
+
+  @@map("data_statistik_anak")
+}
+
+model Post {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  title      String
+  content    String    @db.Text
+  read       Int       @default(0)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  user     User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  comments Comment[]
+
+  @@map("posts")
+}
+
+model Comment {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  post_id    Int
+  content    String    @db.Text
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  post Post @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  @@map("comments")
+}
+
+model Artikel {
+  id         Int      @id @default(autoincrement())
+  judul      String
+  kategori   String
+  image      String?
+  penulis    String
+  content    String   @db.Text
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("artikel")
+}
+
+model Reminder {
+  id               Int      @id @default(autoincrement())
+  judul            String
+  deskripsi        String   @db.Text
+  tanggal_reminder DateTime @db.Date
+  id_desa          Int?
+  created_at       DateTime @default(now())
+  updated_at       DateTime @updatedAt
+
+  desa Desa? @relation(fields: [id_desa], references: [id])
+
+  @@map("reminders")
+}
+
+model Kategori {
+  id         Int      @id @default(autoincrement())
+  name       String
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@map("kategori")
+}
