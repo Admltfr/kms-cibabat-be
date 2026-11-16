@@ -13,6 +13,7 @@
     "prisma:generate": "npx prisma generate",
     "prisma:migrate": "npx prisma migrate dev",
     "seed:roles": "node src/utils/seeders/role.seeder.js",
+    "seed:admin": "node src/utils/seeders/admin.seeder.js",
     "cron:delete-anak": "node src/crons/delete-anak.cron.js"
   },
   "dependencies": {
