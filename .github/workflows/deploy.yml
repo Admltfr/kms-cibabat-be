@@ -42,7 +42,7 @@ jobs:
             npx prisma migrate deploy
 
             echo "Restarting backend..."
-            pm2 restart my-backend --update-env
+            pm2 restart kms-cibabat-be --update-env
 
             pm2 save
 
