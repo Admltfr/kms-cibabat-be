@@ -30,7 +30,7 @@ jobs:
             cd /var/www/apps/kms-cibabat-be
 
             echo "Pulling latest code..."
-            git pull origin main
+            git pull origin production
 
             echo "Installing dependencies..."
             npm install
