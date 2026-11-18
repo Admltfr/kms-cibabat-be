@@ -64,7 +64,7 @@ function generateOpenAPI() {
     },
     servers: [
       {
-        url: `http://${process.env.IP}:${process.env.PORT || 4000}/api`,
+        url: `https://${process.env.IP}:${process.env.PORT || 4000}/api`,
       },
     ],
     components: {
