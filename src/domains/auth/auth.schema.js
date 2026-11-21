@@ -60,4 +60,9 @@ const updateUserSchema = Joi.object({
   status: Joi.boolean().allow(null, 0, 1),
 });
 
-export { loginSchema, registerSchema, updateProfileSchema, updateUserSchema };
+export { 
+  loginSchema, 
+  registerSchema, 
+  updateProfileSchema, 
+  updateUserSchema 
+};
