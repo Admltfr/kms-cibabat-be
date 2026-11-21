@@ -29,7 +29,11 @@ const registerSchema = Joi.object({
   }),
   id_posyandu: Joi.number().integer().allow(null),
   status: Joi.boolean().allow(null, 0, 1),
-}).or("username", "email");
+})
+  .or("username", "email")
+  .messages({
+    "object.missing": "Username atau email wajib diisi salah satu",
+  });
 
 const updateProfileSchema = Joi.object({
   nama: Joi.string().max(255),
@@ -56,9 +60,4 @@ const updateUserSchema = Joi.object({
   status: Joi.boolean().allow(null, 0, 1),
 });
 
-export {
-  loginSchema,
-  registerSchema,
-  updateProfileSchema,
-  updateUserSchema,
-};
+export { loginSchema, registerSchema, updateProfileSchema, updateUserSchema };
