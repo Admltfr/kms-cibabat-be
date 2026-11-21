@@ -83,11 +83,6 @@ class AuthService extends BaseService {
       username = nama;
     }
 
-    username = body.username;
-    if (roleName === Roles.Desa && !username) {
-      username = nama;
-    }
-
     if (!username && !email) {
       throw this.error.badRequest("Username atau email wajib ada");
     }
