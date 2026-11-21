@@ -52,7 +52,6 @@ const registerDesaSchema = Joi.object({
     "string.empty": "Nama harus diisi.",
     "any.required": "Nama harus diisi.",
   }),
-  username: Joi.string().allow(null, "").max(255),
   password: Joi.string().required().min(6).messages({
     "string.empty": "Password harus diisi.",
     "string.min": "Password minimal 6 karakter.",
