@@ -59,7 +59,7 @@ class StatistikService extends BaseService {
   }
 
   async storeStatistik(body) {
-    const { id_anak, tinggi, berat, lingkar_kepala, date } = body;
+    const { id_anak, tinggi, berat, lingkar_kepala, note, date } = body;
 
     const anak = await this.db.anak.findUnique({
       where: { id: Number(id_anak) },
@@ -81,6 +81,7 @@ class StatistikService extends BaseService {
             ? Number(lingkar_kepala)
             : null,
         date: date ? new Date(date) : new Date(),
+        note: note || null,
         z_score_berat: statuses.z_score_berat,
         z_score_tinggi: statuses.z_score_tinggi,
         z_score_lingkar_kepala: statuses.z_score_lingkar_kepala,
@@ -258,6 +259,7 @@ class StatistikService extends BaseService {
         body.lingkar_kepala !== null ? Number(body.lingkar_kepala) : null;
     if (body.date !== undefined)
       updateData.date = body.date ? new Date(body.date) : null;
+    if (body.note !== undefined) updateData.note = body.note || null;
 
     const updated = await this.db.statistikAnak.update({
       where: { id: statId },
