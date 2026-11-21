@@ -57,6 +57,13 @@ const registerDesaSchema = Joi.object({
     "string.min": "Password minimal 6 karakter.",
     "any.required": "Password harus diisi.",
   }),
+  password_confirmation: Joi.string()
+    .valid(Joi.ref("password"))
+    .when("password", {
+      is: Joi.exist(),
+      then: Joi.required(),
+      otherwise: Joi.optional(),
+    }),
 });
 
 const updateProfileSchema = Joi.object({
