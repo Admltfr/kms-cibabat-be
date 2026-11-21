@@ -27,18 +27,24 @@ class AuthService extends BaseService {
     });
 
     if (!user) {
-      throw this.error.badRequest("Periksa kembali username/email dan password");
+      throw this.error.badRequest(
+        "Periksa kembali username/email dan password",
+      );
     }
 
     const isMatch = await matchPassword(password, user.password);
     if (!isMatch) {
-      throw this.error.badRequest("Periksa kembali username/email dan password");
+      throw this.error.badRequest(
+        "Periksa kembali username/email dan password",
+      );
     }
 
     const userRole = user.role ? user.role.role : null;
 
     if (expectedRole && userRole !== expectedRole) {
-      throw this.error.badRequest("Periksa kembali username/email dan password");
+      throw this.error.badRequest(
+        "Periksa kembali username/email dan password",
+      );
     }
 
     const tokenValue = generateToken({
@@ -69,8 +75,13 @@ class AuthService extends BaseService {
   }
 
   async register(body, roleName) {
-    const { nama, username, email, password, alamat, id_desa, id_posyandu, status,} = 
+    const { nama, email, password, alamat, id_desa, id_posyandu, status } =
       body;
+
+    let username = body.username;
+    if (roleName === Roles.Desa && !username) {
+      username = nama;
+    }
 
     username = body.username;
     if (roleName === Roles.Desa && !username) {
