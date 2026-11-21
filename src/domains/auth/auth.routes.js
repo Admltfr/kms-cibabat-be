@@ -5,6 +5,7 @@ import {
   registerSchema,
   updateProfileSchema,
   updateUserSchema,
+  registerDesaSchema,
 } from "./auth.schema.js";
 
 class AuthRoutes extends BaseRoutes {
@@ -77,7 +78,7 @@ class AuthRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/desa/register",
-      schema: registerSchema,
+      schema: registerDesaSchema,
       summary: "Register Desa",
       handler: this.controller.registerDesa,
     });

@@ -109,11 +109,13 @@ class AuthService extends BaseService {
       }
     }
 
-    const desa = await this.db.desa.findUnique({
-      where: { id: Number(id_desa) },
-    });
-    if (!desa) {
-      throw this.error.badRequest("Desa tidak ditemukan");
+    if (roleName !== Roles.Desa) {
+      const desa = await this.db.desa.findUnique({
+        where: { id: Number(id_desa) },
+      });
+      if (!desa) {
+        throw this.error.badRequest("Desa tidak ditemukan");
+      }
     }
 
     if (roleName !== Roles.TenagaKesehatan && id_posyandu) {
@@ -144,7 +146,7 @@ class AuthService extends BaseService {
         email: email || null,
         password: hashedPassword,
         alamat: alamat || null,
-        id_desa: Number(id_desa),
+        id_desa: id_desa ? Number(id_desa) : null,
         id_posyandu: id_posyandu ? Number(id_posyandu) : null,
         id_role: role.id,
         status: status !== undefined ? Boolean(status) : false,
