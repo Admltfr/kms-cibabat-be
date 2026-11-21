@@ -101,27 +101,32 @@ class AnakService extends BaseService {
       if (latestStatistik) {
         status_berat_terakhir = latestStatistik.status_berat_badan;
         status_tinggi_terakhir = latestStatistik.status_tinggi_badan;
-        status_lingkaran_kepala_terakhir = latestStatistik.status_lingkar_kepala;
+        status_lingkaran_kepala_terakhir =
+          latestStatistik.status_lingkar_kepala;
         status_gizi_terakhir = latestStatistik.status_gizi;
 
         berat_badan = {
           gemuk: latestStatistik.status_berat_badan === "Gemuk" ? 1 : 0,
           normal: latestStatistik.status_berat_badan === "Normal" ? 1 : 0,
           kurus: latestStatistik.status_berat_badan === "Kurus" ? 1 : 0,
-          sangat_kurus: latestStatistik.status_berat_badan === "Sangat Kurus" ? 1 : 0,
+          sangat_kurus:
+            latestStatistik.status_berat_badan === "Sangat Kurus" ? 1 : 0,
         };
 
         tinggi_badan = {
           tinggi: latestStatistik.status_tinggi_badan === "Tinggi" ? 1 : 0,
           normal: latestStatistik.status_tinggi_badan === "Normal" ? 1 : 0,
           pendek: latestStatistik.status_tinggi_badan === "Pendek" ? 1 : 0,
-          sangat_pendek: latestStatistik.status_tinggi_badan === "Sangat Pendek" ? 1 : 0,
+          sangat_pendek:
+            latestStatistik.status_tinggi_badan === "Sangat Pendek" ? 1 : 0,
         };
 
         lingkar_kepala = {
-          makrosefali: latestStatistik.status_lingkar_kepala === "Makrosefali" ? 1 : 0,
+          makrosefali:
+            latestStatistik.status_lingkar_kepala === "Makrosefali" ? 1 : 0,
           normal: latestStatistik.status_lingkar_kepala === "Normal" ? 1 : 0,
-          mikrosefali: latestStatistik.status_lingkar_kepala === "Mikrosefali" ? 1 : 0,
+          mikrosefali:
+            latestStatistik.status_lingkar_kepala === "Mikrosefali" ? 1 : 0,
         };
 
         if (
@@ -157,8 +162,10 @@ class AnakService extends BaseService {
         tinggi_badan,
         lingkar_kepala,
         gizi,
+        note: latestStatistik ? latestStatistik.note : null,
         tanggal_ukur_terakhir: latestStatistik ? latestStatistik.date : null,
-        nama_ortu: item.nama_orang_tua || (item.orangTua ? item.orangTua.nama : null),
+        nama_ortu:
+          item.nama_orang_tua || (item.orangTua ? item.orangTua.nama : null),
       });
     }
 
@@ -216,7 +223,9 @@ class AnakService extends BaseService {
         if (!parentUser) continue;
 
         let gender = "";
-        const rawGender = String(row[5] || "").toLowerCase().trim();
+        const rawGender = String(row[5] || "")
+          .toLowerCase()
+          .trim();
         if (rawGender === "l" || rawGender === "laki-laki") {
           gender = "LAKI_LAKI";
         } else if (rawGender === "p" || rawGender === "perempuan") {
@@ -315,9 +324,13 @@ class AnakService extends BaseService {
     if (body.gender !== undefined) updateData.gender = body.gender;
     if (body.image !== undefined) updateData.image = body.image;
     if (body.id_orang_tua !== undefined)
-      updateData.id_orang_tua = body.id_orang_tua ? Number(body.id_orang_tua) : null;
+      updateData.id_orang_tua = body.id_orang_tua
+        ? Number(body.id_orang_tua)
+        : null;
     if (body.id_posyandu !== undefined)
-      updateData.id_posyandu = body.id_posyandu ? Number(body.id_posyandu) : null;
+      updateData.id_posyandu = body.id_posyandu
+        ? Number(body.id_posyandu)
+        : null;
     if (body.id_desa !== undefined)
       updateData.id_desa = body.id_desa ? Number(body.id_desa) : null;
     if (body.status !== undefined) updateData.status = Boolean(body.status);
@@ -426,8 +439,7 @@ class AnakService extends BaseService {
         item.gender === "LAKI_LAKI" || item.gender === "Laki-laki"
           ? "Laki-laki"
           : "Perempuan";
-      const parentName =
-        item.nama_orang_tua || item.orangTua?.nama || "N/A";
+      const parentName = item.nama_orang_tua || item.orangTua?.nama || "N/A";
       const birthStr = birth ? birth.format("YYYY-MM-DD") : "N/A";
 
       csv += `"${item.nama || ""}","${birthStr}","${ageMonths} Bulan","${gender}","${item.alamat || ""}","${parentName}"\n`;
@@ -462,7 +474,10 @@ class AnakService extends BaseService {
       for (const stat of anak.statistik) {
         if (!stat.date) continue;
         const d = new Date(stat.date);
-        if (d.getMonth() + 1 === targetMonth && d.getFullYear() === targetYear) {
+        if (
+          d.getMonth() + 1 === targetMonth &&
+          d.getFullYear() === targetYear
+        ) {
           collection.push({
             ...stat,
             anak,
@@ -479,7 +494,8 @@ class AnakService extends BaseService {
   }
 
   generateCSV(collection) {
-    let csv = "Nama,JK,Tanggal Lahir,Nama Orang Tua,Posyandu,Alamat,Tanggal Pengukuran,Berat,Tinggi,Lingkar Kepala,BB/U,ZS - BB/U,TB/U,ZS - TB/U,LK/U,ZS - LK/U\n";
+    let csv =
+      "Nama,JK,Tanggal Lahir,Nama Orang Tua,Posyandu,Alamat,Tanggal Pengukuran,Berat,Tinggi,Lingkar Kepala,BB/U,ZS - BB/U,TB/U,ZS - TB/U,LK/U,ZS - LK/U\n";
 
     for (const data of collection) {
       const nama = data.anak?.nama || "N/A";
