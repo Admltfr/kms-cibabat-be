@@ -69,8 +69,13 @@ class AuthService extends BaseService {
   }
 
   async register(body, roleName) {
-    const { nama, username, email, password, alamat, id_desa, id_posyandu, status } =
+    const { nama, username, email, password, alamat, id_desa, id_posyandu, status,} = 
       body;
+
+    username = body.username;
+    if (roleName === Roles.Desa && !username) {
+      username = nama;
+    }
 
     if (!username && !email) {
       throw this.error.badRequest("Username atau email wajib ada");
