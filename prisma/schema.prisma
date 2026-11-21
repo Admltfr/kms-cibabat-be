@@ -111,6 +111,7 @@ model StatistikAnak {
   tinggi                 Float?
   berat                  Float?
   lingkar_kepala         Float?
+  lingkar_lengan         Float?
   date                   DateTime? @db.Date
   note                   String?
   z_score_tinggi         Float?
