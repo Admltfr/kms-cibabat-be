@@ -139,6 +139,38 @@ class AuthService extends BaseService {
 
     const hashedPassword = await hashPassword(password);
 
+    if (roleName === Roles.Desa) {
+      return await this.db.$transaction(async (tx) => {
+        const desa = await tx.desa.create({
+          data: { name: nama },
+        });
+
+        const user = await tx.user.create({
+          data: {
+            nama, // User uses `nama`
+            username: username || null,
+            email: email || null,
+            password: hashedPassword,
+            id_desa: desa.id,
+            id_role: role.id,
+            status: true,
+          },
+        });
+
+        return {
+          desa: {
+            id: desa.id,
+            name: desa.name,
+          },
+          user: {
+            email: user.email,
+            role: Roles.Desa,
+            status: true,
+          },
+        };
+      });
+    }
+
     await this.db.user.create({
       data: {
         nama,
