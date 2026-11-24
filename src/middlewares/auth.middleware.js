@@ -35,6 +35,27 @@ class AuthMiddleware {
         return next(BaseError.forbidden("Token Is Invalid Or No Longer Valid"));
       }
 
+      if (decoded.account_type === "perangkat_desa") {
+        const perangkat = await this.prisma.akunPerangkatDesa.findFirst({
+          where: { id: decoded.id, deleted_at: null },
+          include: {
+            desa: true,
+          },
+        });
+
+        if (!perangkat) {
+          logger.warn(
+            `Akun perangkat desa with ID ${decoded.id} not found in database`,
+          );
+          return next(BaseError.notFound("User Not Found"));
+        }
+
+        req.user = perangkat;
+        req.user.role = this.roles.Desa;
+        req.user.account_type = "perangkat_desa";
+        return next();
+      }
+
       const user = await this.prisma.user.findUnique({
         where: { id: decoded.id },
         include: {

@@ -11,16 +11,6 @@ class DesaController extends BaseController {
     return this.response.success(res, data, "data desa");
   };
 
-  store = async (req, res) => {
-    const data = await this.service.createDesa(req.body);
-    return this.response.success(res, data, "Data desa dan akun berhasil dibuat");
-  };
-
-  destroy = async (req, res) => {
-    await this.service.deleteDesa(req.params.id);
-    return this.response.success(res, [], "Desa berhasil dihapus");
-  };
-
   getStatistikDesa = async (req, res) => {
     const data = await this.service.getStatistikDesa(req.params.id);
     return this.response.success(res, data, "Data Statistik Desa");

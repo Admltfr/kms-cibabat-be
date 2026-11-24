@@ -52,6 +52,8 @@ const registerDesaSchema = Joi.object({
     "string.empty": "Nama harus diisi.",
     "any.required": "Nama harus diisi.",
   }),
+  username: Joi.string().allow(null, "").max(255),
+  email: Joi.string().email().allow(null, "").max(255),
   password: Joi.string().required().min(6).messages({
     "string.empty": "Password harus diisi.",
     "string.min": "Password minimal 6 karakter.",
@@ -64,6 +66,10 @@ const registerDesaSchema = Joi.object({
       then: Joi.required(),
       otherwise: Joi.optional(),
     }),
+  jabatan: Joi.string().allow(null, "").max(255),
+  no_hp: Joi.string().allow(null, "").max(50),
+  alamat: Joi.string().allow(null, "").max(255),
+  id_desa: Joi.number().integer().allow(null, ""),
 });
 
 const updateProfileSchema = Joi.object({
