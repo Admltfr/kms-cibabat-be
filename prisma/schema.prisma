@@ -52,12 +52,33 @@ model Desa {
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  users     User[]
-  posyandu  Posyandu[]
-  anak      Anak[]
-  reminders Reminder[]
+  users                User[]
+  akun_perangkat_desa  AkunPerangkatDesa[]
+  posyandu             Posyandu[]
+  anak                 Anak[]
+  reminders            Reminder[]
 
   @@map("data_desa")
+}
+
+model AkunPerangkatDesa {
+  id         Int       @id @default(autoincrement())
+  nama       String
+  username   String?   @unique
+  email      String?   @unique
+  password   String
+  jabatan    String?
+  no_hp      String?
+  alamat     String?
+  id_desa    Int
+  status     Boolean   @default(true)
+  created_at DateTime  @default(now())
+  updated_at DateTime  @updatedAt
+  deleted_at DateTime?
+
+  desa Desa @relation(fields: [id_desa], references: [id], onDelete: Cascade)
+
+  @@map("akun_perangkat_desa")
 }
 
 model Posyandu {

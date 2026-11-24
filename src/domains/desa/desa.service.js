@@ -1,6 +1,4 @@
 import BaseService from "../../common/base_classes/base-service.js";
-import { hashPassword } from "../../utils/auth.util.js";
-import Roles from "../../common/enums/user-roles.enum.js";
 
 class DesaService extends BaseService {
   constructor() {
@@ -9,96 +7,9 @@ class DesaService extends BaseService {
 
   async getAllDesa() {
     return await this.db.desa.findMany({
+      where: { deleted_at: null },
       orderBy: { id: "asc" },
     });
-  }
-
-  async createDesa(body) {
-    const { name, password } = body;
-    const slugName = name.toLowerCase().replace(/[^a-z0-9]/g, "");
-    const email = `${slugName}@gmail.com`;
-
-    const existingEmail = await this.db.user.findFirst({
-      where: { email },
-    });
-
-    if (existingEmail) {
-      throw this.error.badRequest(`Email ${email} sudah digunakan`);
-    }
-
-    let role = await this.db.role.findFirst({
-      where: { role: Roles.Desa },
-    });
-
-    if (!role) {
-      role = await this.db.role.create({
-        data: { role: Roles.Desa },
-      });
-    }
-
-    const hashedPassword = await hashPassword(password);
-
-    const result = await this.db.$transaction(async (tx) => {
-      const desa = await tx.desa.create({
-        data: { name },
-      });
-
-      const user = await tx.user.create({
-        data: {
-          nama: name,
-          email,
-          password: hashedPassword,
-          id_desa: desa.id,
-          id_role: role.id,
-          status: true,
-        },
-      });
-
-      return {
-        desa: {
-          id: desa.id,
-          name: desa.name,
-        },
-        user: {
-          email: user.email,
-          role: Roles.Desa,
-          status: true,
-        },
-      };
-    });
-
-    return result;
-  }
-
-  async deleteDesa(id) {
-    const desaId = Number(id);
-    const desa = await this.db.desa.findUnique({
-      where: { id: desaId },
-      include: {
-        _count: {
-          select: {
-            posyandu: true,
-            anak: true,
-          },
-        },
-      },
-    });
-
-    if (!desa) {
-      throw this.error.notFound("Desa tidak ditemukan");
-    }
-
-    if (desa._count.posyandu > 0 || desa._count.anak > 0) {
-      throw this.error.badRequest(
-        "Tidak bisa menghapus desa karena memiliki data posyandu atau anak yang terkait.",
-      );
-    }
-
-    await this.db.desa.delete({
-      where: { id: desaId },
-    });
-
-    return null;
   }
 
   async getStatistikDesa(id) {

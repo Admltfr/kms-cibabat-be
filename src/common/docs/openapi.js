@@ -45,6 +45,22 @@ function generateOpenAPI() {
       }
     }
 
+    const parameters = [];
+    const pathParamMatches = [...path.matchAll(/:([a-zA-Z0-9_]+)/g)];
+    for (const match of pathParamMatches) {
+      parameters.push({
+        name: match[1],
+        in: "path",
+        required: true,
+        schema: {
+          type: "string",
+        },
+      });
+    }
+    if (parameters.length > 0) {
+      operation.parameters = parameters;
+    }
+
     operation.responses["200"] = {
       description: "Success",
       content: {

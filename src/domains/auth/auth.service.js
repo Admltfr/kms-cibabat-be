@@ -11,11 +11,87 @@ class AuthService extends BaseService {
     super();
   }
 
+  async resolveDesaId(id_desa) {
+    if (id_desa) {
+      const desa = await this.db.desa.findFirst({
+        where: { id: Number(id_desa), deleted_at: null },
+      });
+      if (!desa) {
+        throw this.error.badRequest("Desa tidak ditemukan");
+      }
+      return desa.id;
+    }
+
+    const defaultDesa = await this.db.desa.findFirst({
+      where: { deleted_at: null },
+      orderBy: { id: "asc" },
+    });
+
+    if (!defaultDesa) {
+      throw this.error.badRequest(
+        "Desa belum tersedia. Jalankan seeder desa terlebih dahulu.",
+      );
+    }
+
+    return defaultDesa.id;
+  }
+
   async login(body, expectedRole = null) {
     const { login, password } = body;
 
     const isEmail = login.includes("@");
     const where = isEmail ? { email: login } : { username: login };
+
+    if (expectedRole === Roles.Desa) {
+      const perangkat = await this.db.akunPerangkatDesa.findFirst({
+        where: { ...where, deleted_at: null },
+        include: {
+          desa: true,
+        },
+      });
+
+      if (!perangkat) {
+        throw this.error.badRequest(
+          "Periksa kembali username/email dan password",
+        );
+      }
+
+      const isMatch = await matchPassword(password, perangkat.password);
+      if (!isMatch) {
+        throw this.error.badRequest(
+          "Periksa kembali username/email dan password",
+        );
+      }
+
+      const tokenValue = generateToken({
+        id: perangkat.id,
+        role: Roles.Desa,
+        account_type: "perangkat_desa",
+        id_desa: perangkat.id_desa,
+        id_posyandu: null,
+      });
+
+      return {
+        token: {
+          type: "Bearer",
+          value: tokenValue,
+        },
+        user: {
+          id: perangkat.id,
+          name: perangkat.nama,
+          username: perangkat.username,
+          email: perangkat.email,
+          jabatan: perangkat.jabatan,
+          no_hp: perangkat.no_hp,
+          id_desa: perangkat.desa ? perangkat.desa.id : perangkat.id_desa,
+          desa_name: perangkat.desa ? perangkat.desa.name : null,
+          id_posyandu: null,
+          posyandu_name: null,
+          role: Roles.Desa,
+          status: perangkat.status,
+        },
+      };
+    }
 
     const user = await this.db.user.findFirst({
       where,
@@ -25,6 +101,51 @@ class AuthService extends BaseService {
         posyandu: true,
       },
     });
+
+    if (!user && !expectedRole) {
+      const perangkat = await this.db.akunPerangkatDesa.findFirst({
+        where: { ...where, deleted_at: null },
+        include: { desa: true },
+      });
+
+      if (perangkat) {
+        const isMatch = await matchPassword(password, perangkat.password);
+        if (!isMatch) {
+          throw this.error.badRequest(
+            "Periksa kembali username/email dan password",
+          );
+        }
+
+        const tokenValue = generateToken({
+          id: perangkat.id,
+          role: Roles.Desa,
+          account_type: "perangkat_desa",
+          id_desa: perangkat.id_desa,
+          id_posyandu: null,
+        });
+
+        return {
+          token: {
+            type: "Bearer",
+            value: tokenValue,
+          },
+          user: {
+            id: perangkat.id,
+            name: perangkat.nama,
+            username: perangkat.username,
+            email: perangkat.email,
+            jabatan: perangkat.jabatan,
+            no_hp: perangkat.no_hp,
+            id_desa: perangkat.desa ? perangkat.desa.id : perangkat.id_desa,
+            desa_name: perangkat.desa ? perangkat.desa.name : null,
+            id_posyandu: null,
+            posyandu_name: null,
+            role: Roles.Desa,
+            status: perangkat.status,
+          },
+        };
+      }
+    }
 
     if (!user) {
       throw this.error.badRequest(
@@ -75,16 +196,87 @@ class AuthService extends BaseService {
   }
 
   async register(body, roleName) {
-    const { nama, email, password, alamat, id_desa, id_posyandu, status } =
-      body;
+    const {
+      nama,
+      email,
+      password,
+      alamat,
+      id_desa,
+      id_posyandu,
+      status,
+      jabatan,
+      no_hp,
+    } = body;
 
     let username = body.username;
-    if (roleName === Roles.Desa && !username) {
+    if (roleName === Roles.Desa && !username && !email) {
       username = nama;
     }
 
     if (!username && !email) {
       throw this.error.badRequest("Username atau email wajib ada");
+    }
+
+    if (roleName === Roles.Desa) {
+      if (email) {
+        const existingEmail = await this.db.akunPerangkatDesa.findFirst({
+          where: { email },
+        });
+        if (existingEmail) {
+          throw this.error.badRequest("Email sudah terdaftar", {
+            email: ["The email has already been taken."],
+          });
+        }
+      }
+
+      if (username) {
+        const existingUsername = await this.db.akunPerangkatDesa.findFirst({
+          where: { username },
+        });
+        if (existingUsername) {
+          throw this.error.badRequest("Username sudah terdaftar", {
+            username: ["The username has already been taken."],
+          });
+        }
+      }
+
+      const resolvedDesaId = await this.resolveDesaId(id_desa);
+      const hashedPassword = await hashPassword(password);
+
+      const created = await this.db.akunPerangkatDesa.create({
+        data: {
+          nama,
+          username: username || null,
+          email: email || null,
+          password: hashedPassword,
+          jabatan: jabatan || null,
+          no_hp: no_hp || null,
+          alamat: alamat || null,
+          id_desa: resolvedDesaId,
+          status: status !== undefined && status !== null ? Boolean(status) : true,
+        },
+        include: {
+          desa: {
+            select: {
+              id: true,
+              name: true,
+            },
+          },
+        },
+      });
+
+      return {
+        desa: created.desa,
+        user: {
+          id: created.id,
+          nama: created.nama,
+          username: created.username,
+          email: created.email,
+          jabatan: created.jabatan,
+          role: Roles.Desa,
+          status: created.status,
+        },
+      };
     }
 
     if (email) {
@@ -109,14 +301,9 @@ class AuthService extends BaseService {
       }
     }
 
-    if (roleName !== Roles.Desa) {
-      const desa = await this.db.desa.findUnique({
-        where: { id: Number(id_desa) },
-      });
-      if (!desa) {
-        throw this.error.badRequest("Desa tidak ditemukan");
-      }
-    }
+    const resolvedDesaId = id_desa
+      ? await this.resolveDesaId(id_desa)
+      : await this.resolveDesaId(null);
 
     if (roleName !== Roles.TenagaKesehatan && id_posyandu) {
       const posyandu = await this.db.posyandu.findUnique({
@@ -139,38 +326,6 @@ class AuthService extends BaseService {
 
     const hashedPassword = await hashPassword(password);
 
-    if (roleName === Roles.Desa) {
-      return await this.db.$transaction(async (tx) => {
-        const desa = await tx.desa.create({
-          data: { name: nama },
-        });
-
-        const user = await tx.user.create({
-          data: {
-            nama, // User uses `nama`
-            username: username || null,
-            email: email || null,
-            password: hashedPassword,
-            id_desa: desa.id,
-            id_role: role.id,
-            status: true,
-          },
-        });
-
-        return {
-          desa: {
-            id: desa.id,
-            name: desa.name,
-          },
-          user: {
-            email: user.email,
-            role: Roles.Desa,
-            status: true,
-          },
-        };
-      });
-    }
-
     await this.db.user.create({
       data: {
         nama,
@@ -178,7 +333,7 @@ class AuthService extends BaseService {
         email: email || null,
         password: hashedPassword,
         alamat: alamat || null,
-        id_desa: id_desa ? Number(id_desa) : null,
+        id_desa: resolvedDesaId,
         id_posyandu: id_posyandu ? Number(id_posyandu) : null,
         id_role: role.id,
         status: status !== undefined ? Boolean(status) : false,
@@ -278,11 +433,13 @@ class AuthService extends BaseService {
 
   async updateProfile(user, body) {
     const updateData = {};
+    const isPerangkatDesa = user.account_type === "perangkat_desa";
+    const model = isPerangkatDesa ? this.db.akunPerangkatDesa : this.db.user;
 
     if (body.nama) updateData.nama = body.nama;
 
     if (body.username && body.username !== user.username) {
-      const checkUsername = await this.db.user.findFirst({
+      const checkUsername = await model.findFirst({
         where: { username: body.username, NOT: { id: user.id } },
       });
       if (checkUsername) {
@@ -292,7 +449,7 @@ class AuthService extends BaseService {
     }
 
     if (body.email && body.email !== user.email) {
-      const checkEmail = await this.db.user.findFirst({
+      const checkEmail = await model.findFirst({
         where: { email: body.email, NOT: { id: user.id } },
       });
       if (checkEmail) {
@@ -303,6 +460,31 @@ class AuthService extends BaseService {
 
     if (body.password) {
       updateData.password = await hashPassword(body.password);
+    }
+
+    if (isPerangkatDesa) {
+      const updated = await this.db.akunPerangkatDesa.update({
+        where: { id: user.id },
+        data: updateData,
+        include: {
+          desa: true,
+        },
+      });
+
+      return {
+        user: {
+          id: updated.id,
+          name: updated.nama,
+          username: updated.username,
+          email: updated.email,
+          jabatan: updated.jabatan,
+          no_hp: updated.no_hp,
+          id_desa: updated.desa ? updated.desa.id : updated.id_desa,
+          id_posyandu: null,
+          role: Roles.Desa,
+          status: updated.status,
+        },
+      };
     }
 
     const updated = await this.db.user.update({

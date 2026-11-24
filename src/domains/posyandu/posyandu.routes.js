@@ -1,8 +1,10 @@
 import PosyanduController from "./posyandu.controller.js";
 import AnakController from "../anak/anak.controller.js";
 import StatistikController from "../statistik/statistik.controller.js";
+import OrangTuaController from "../orang-tua/orang-tua.controller.js";
 import BaseRoutes from "../../common/base_classes/base-routes.js";
 import { posyanduSchema, approveOrangTuaSchema } from "./posyandu.schema.js";
+import { updateOrangTuaSchema } from "../orang-tua/orang-tua.schema.js";
 import {
   createAnakByKaderSchema,
   updateAnakSchema,
@@ -92,6 +94,32 @@ class PosyanduRoutes extends BaseRoutes {
       schema: approveOrangTuaSchema,
       summary: "Approve or Reject Orang Tua",
       handler: this.controller.approveOrangTua,
+    });
+
+    this.register({
+      method: "put",
+      path: "/orang-tua/:id",
+      auth: true,
+      schema: updateOrangTuaSchema,
+      summary: "Update Orang Tua under Posyandu (PUT)",
+      handler: OrangTuaController.update.bind(OrangTuaController),
+    });
+
+    this.register({
+      method: "patch",
+      path: "/orang-tua/:id",
+      auth: true,
+      schema: updateOrangTuaSchema,
+      summary: "Update Orang Tua under Posyandu (PATCH)",
+      handler: OrangTuaController.update.bind(OrangTuaController),
+    });
+
+    this.register({
+      method: "delete",
+      path: "/orang-tua/:id",
+      auth: true,
+      summary: "Delete Orang Tua under Posyandu",
+      handler: OrangTuaController.destroy.bind(OrangTuaController),
     });
 
     // 4. Data Anak under Posyandu
