@@ -39,17 +39,14 @@ const updatePerangkatDesaSchema = Joi.object({
   username: Joi.string().allow(null, "").max(255),
   email: Joi.string().email().allow(null, "").max(255),
   password: Joi.string().min(6).allow(null, ""),
-  password_confirmation: Joi.string()
-    .valid(Joi.ref("password"))
-    .when("password", {
-      is: Joi.string().min(1),
-      then: Joi.required(),
-      otherwise: Joi.optional(),
-    })
-    .messages({
+  password_confirmation: Joi.when("password", {
+    is: Joi.string().min(1),
+    then: Joi.string().valid(Joi.ref("password")).required().messages({
       "any.only": "Password konfirmasi tidak sesuai.",
       "any.required": "Password konfirmasi harus diisi.",
     }),
+    otherwise: Joi.string().allow(null, "").optional(),
+  }),
   jabatan: Joi.string().allow(null, "").max(255),
   no_hp: Joi.string().allow(null, "").max(50),
   alamat: Joi.string().allow(null, "").max(255),
