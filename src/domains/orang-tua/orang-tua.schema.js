@@ -5,17 +5,14 @@ const updateOrangTuaSchema = Joi.object({
   username: Joi.string().allow(null, "").max(255),
   email: Joi.string().email().allow(null, "").max(255),
   password: Joi.string().min(6).allow(null, ""),
-  password_confirmation: Joi.string()
-    .valid(Joi.ref("password"))
-    .when("password", {
-      is: Joi.string().min(1),
-      then: Joi.required(),
-      otherwise: Joi.optional(),
-    })
-    .messages({
+  password_confirmation: Joi.when("password", {
+    is: Joi.valid(null, "").optional(),
+    then: Joi.string().allow(null, "").optional(),
+    otherwise: Joi.string().valid(Joi.ref("password")).required().messages({
       "any.only": "Password konfirmasi tidak sesuai.",
       "any.required": "Password konfirmasi harus diisi.",
     }),
+  }),
   alamat: Joi.string().allow(null, "").max(255),
   id_desa: Joi.number().integer().allow(null),
   id_posyandu: Joi.number().integer().allow(null),
