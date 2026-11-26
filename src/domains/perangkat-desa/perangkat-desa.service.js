@@ -81,7 +81,6 @@ class PerangkatDesaService extends BaseService {
       email,
       password,
       jabatan,
-      no_hp,
       alamat,
       id_desa,
       status,
@@ -123,7 +122,6 @@ class PerangkatDesaService extends BaseService {
         email: email || null,
         password: hashedPassword,
         jabatan: jabatan || null,
-        no_hp: no_hp || null,
         alamat: alamat || null,
         id_desa: resolvedDesaId,
         status: status !== undefined && status !== null ? Boolean(Number(status) || status === true) : true,
@@ -155,7 +153,6 @@ class PerangkatDesaService extends BaseService {
 
     if (body.nama !== undefined) updateData.nama = body.nama;
     if (body.jabatan !== undefined) updateData.jabatan = body.jabatan || null;
-    if (body.no_hp !== undefined) updateData.no_hp = body.no_hp || null;
     if (body.alamat !== undefined) updateData.alamat = body.alamat || null;
     if (body.status !== undefined && body.status !== null) {
       updateData.status = Boolean(
