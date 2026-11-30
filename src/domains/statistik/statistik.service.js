@@ -6,35 +6,60 @@ class StatistikService extends BaseService {
     super();
   }
 
-  calculateStatuses(body) {
+  calculateStatuses(body, anak = null) {
     let {
       tinggi,
       berat,
       lingkar_kepala,
       lingkar_lengan,
       note,
+      date,
       z_score_berat,
       z_score_tinggi,
       z_score_lingkar_kepala,
       z_score_gizi,
     } = body;
 
-    // If z-scores not provided directly, calculate using HitungZScore logic
+    const measurementDate = date ? new Date(date) : new Date();
+    const gender = anak?.gender ?? body.gender;
+    const tanggalLahir = anak?.tanggal_lahir ?? body.tanggal_lahir;
+
     if (z_score_berat === undefined || z_score_berat === null) {
-      const calc = ZScoreUtil.hitungZScoreBerat(berat);
-      z_score_berat = calc.z_score_berat;
+      z_score_berat = ZScoreUtil.computeZScoreBB({
+        berat: berat != null ? Number(berat) : null,
+        gender,
+        tanggalLahir,
+        tanggalPengukuran: measurementDate,
+      });
     }
     if (z_score_tinggi === undefined || z_score_tinggi === null) {
-      const calc = ZScoreUtil.hitungZScoreTinggi(tinggi);
-      z_score_tinggi = calc.z_score_tinggi;
+      z_score_tinggi = ZScoreUtil.computeZScoreTB({
+        tinggi: tinggi != null ? Number(tinggi) : null,
+        gender,
+        tanggalLahir,
+        tanggalPengukuran: measurementDate,
+      });
     }
     if (
       lingkar_kepala !== undefined &&
       lingkar_kepala !== null &&
       (z_score_lingkar_kepala === undefined || z_score_lingkar_kepala === null)
     ) {
-      const calc = ZScoreUtil.hitungZScoreLiLA(lingkar_kepala);
-      z_score_lingkar_kepala = calc.z_score_lingkar_kepala;
+      z_score_lingkar_kepala = ZScoreUtil.computeZScoreLK({
+        lingkarKepala: Number(lingkar_kepala),
+        gender,
+        tanggalLahir,
+        tanggalPengukuran: measurementDate,
+      });
+    }
+    if (z_score_gizi === undefined || z_score_gizi === null) {
+      z_score_gizi = ZScoreUtil.computeZScoreGizi({
+        berat: berat != null ? Number(berat) : null,
+        tinggi: tinggi != null ? Number(tinggi) : null,
+        gender,
+        tanggalLahir,
+        tanggalPengukuran: measurementDate,
+      });
     }
 
     const status_berat_badan = ZScoreUtil.kategoriBerat(z_score_berat);
@@ -81,7 +106,11 @@ class StatistikService extends BaseService {
       throw this.error.notFound("Data Anak Tidak Ditemukan");
     }
 
-    const statuses = this.calculateStatuses(body);
+    const measurementDate = date ? new Date(date) : new Date();
+    const statuses = this.calculateStatuses(
+      { ...body, date: measurementDate },
+      anak,
+    );
 
     const statistik = await this.db.statistikAnak.create({
       data: {
@@ -253,16 +282,47 @@ class StatistikService extends BaseService {
     const statId = Number(id);
     const existing = await this.db.statistikAnak.findUnique({
       where: { id: statId },
+      include: { anak: true },
     });
 
     if (!existing) {
       throw this.error.notFound("Data Perkembangan Anak Tidak Ditemukan");
     }
 
-    const statuses = this.calculateStatuses({
+    const merged = {
       ...existing,
       ...body,
-    });
+    };
+
+    // Recompute z-scores when anthropometric inputs or measurement date change unless explicitly provided
+    if (
+      (body.berat !== undefined || body.date !== undefined) &&
+      body.z_score_berat === undefined
+    ) {
+      merged.z_score_berat = undefined;
+    }
+    if (
+      (body.tinggi !== undefined || body.date !== undefined) &&
+      body.z_score_tinggi === undefined
+    ) {
+      merged.z_score_tinggi = undefined;
+    }
+    if (
+      (body.lingkar_kepala !== undefined || body.date !== undefined) &&
+      body.z_score_lingkar_kepala === undefined
+    ) {
+      merged.z_score_lingkar_kepala = undefined;
+    }
+    if (
+      (body.berat !== undefined ||
+        body.tinggi !== undefined ||
+        body.date !== undefined) &&
+      body.z_score_gizi === undefined
+    ) {
+      merged.z_score_gizi = undefined;
+    }
+
+    const statuses = this.calculateStatuses(merged, existing.anak);
 
     const updateData = {
       ...statuses,

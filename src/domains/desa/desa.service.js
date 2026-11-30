@@ -1,4 +1,5 @@
 import BaseService from "../../common/base_classes/base-service.js";
+import ZScoreUtil from "../../utils/zscore.util.js";
 
 class DesaService extends BaseService {
   constructor() {
@@ -53,6 +54,7 @@ class DesaService extends BaseService {
         normal: 0,
         kurang: 0,
         stunting: 0,
+        lebih: 0,
         obesitas: 0,
       },
     };
@@ -95,6 +97,7 @@ class DesaService extends BaseService {
           normal: 0,
           kurang: 0,
           stunting: 0,
+          lebih: 0,
           obesitas: 0,
         },
       };
@@ -153,26 +156,23 @@ class DesaService extends BaseService {
         }
 
         // GIZI
+        let giziStatus = ZScoreUtil.overallStatus({
+          zScoreBB: latestStatistik.z_score_berat,
+          zScoreTB: latestStatistik.z_score_tinggi,
+          zScoreGizi: latestStatistik.z_score_gizi,
+        });
+        if (giziStatus === "unknown") {
+          giziStatus = ZScoreUtil.overallStatusFromStrings({
+            bbuStr: latestStatistik.status_berat_badan,
+            tbuStr: latestStatistik.status_tinggi_badan,
+            giziStr: latestStatistik.status_gizi,
+          });
+        }
         if (
-          latestStatistik.status_tinggi_badan === "Pendek" ||
-          latestStatistik.status_tinggi_badan === "Sangat Pendek"
+          giziStatus !== "unknown" &&
+          statistik.gizi[giziStatus] !== undefined
         ) {
-          statistik.gizi.stunting++;
-        } else if (
-          latestStatistik.status_gizi === "Obesitas" ||
-          latestStatistik.status_gizi === "Gizi Lebih" ||
-          latestStatistik.status_gizi === "Beresiko Gizi Lebih"
-        ) {
-          statistik.gizi.obesitas++;
-        } else if (
-          latestStatistik.status_berat_badan === "Kurus" ||
-          latestStatistik.status_berat_badan === "Sangat Kurus" ||
-          latestStatistik.status_gizi === "Gizi Kurang" ||
-          latestStatistik.status_gizi === "Gizi Buruk"
-        ) {
-          statistik.gizi.kurang++;
-        } else {
-          statistik.gizi.normal++;
+          statistik.gizi[giziStatus]++;
         }
       }
 
