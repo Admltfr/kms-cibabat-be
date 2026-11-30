@@ -96,7 +96,7 @@ class AnakService extends BaseService {
       let berat_badan = { gemuk: 0, normal: 0, kurus: 0, sangat_kurus: 0 };
       let tinggi_badan = { tinggi: 0, normal: 0, pendek: 0, sangat_pendek: 0 };
       let lingkar_kepala = { makrosefali: 0, normal: 0, mikrosefali: 0 };
-      let gizi = { normal: 0, kurang: 0, stunting: 0, obesitas: 0 };
+      let gizi = { normal: 0, kurang: 0, stunting: 0, lebih: 0, obesitas: 0 };
 
       if (latestStatistik) {
         status_berat_terakhir = latestStatistik.status_berat_badan;
@@ -129,26 +129,20 @@ class AnakService extends BaseService {
             latestStatistik.status_lingkar_kepala === "Mikrosefali" ? 1 : 0,
         };
 
-        if (
-          latestStatistik.status_tinggi_badan === "Pendek" ||
-          latestStatistik.status_tinggi_badan === "Sangat Pendek"
-        ) {
-          gizi.stunting = 1;
-        } else if (
-          latestStatistik.status_gizi === "Obesitas" ||
-          latestStatistik.status_gizi === "Gizi Lebih" ||
-          latestStatistik.status_gizi === "Beresiko Gizi Lebih"
-        ) {
-          gizi.obesitas = 1;
-        } else if (
-          latestStatistik.status_berat_badan === "Kurus" ||
-          latestStatistik.status_berat_badan === "Sangat Kurus" ||
-          latestStatistik.status_gizi === "Gizi Kurang" ||
-          latestStatistik.status_gizi === "Gizi Buruk"
-        ) {
-          gizi.kurang = 1;
-        } else {
-          gizi.normal = 1;
+        let overallGizi = ZScoreUtil.overallStatus({
+          zScoreBB: latestStatistik.z_score_berat,
+          zScoreTB: latestStatistik.z_score_tinggi,
+          zScoreGizi: latestStatistik.z_score_gizi,
+        });
+        if (overallGizi === "unknown") {
+          overallGizi = ZScoreUtil.overallStatusFromStrings({
+            bbuStr: latestStatistik.status_berat_badan,
+            tbuStr: latestStatistik.status_tinggi_badan,
+            giziStr: latestStatistik.status_gizi,
+          });
+        }
+        if (overallGizi !== "unknown" && gizi[overallGizi] !== undefined) {
+          gizi[overallGizi] = 1;
         }
       }
 
@@ -241,11 +235,16 @@ class AnakService extends BaseService {
 
         const beratVal = Number(row[8]);
         const tinggiVal = Number(row[9]);
-        const lilaVal = Number(row[10]);
+        const lilaVal = row[10] != null && row[10] !== "" ? Number(row[10]) : null;
 
-        const hitungBerat = ZScoreUtil.hitungZScoreBerat(beratVal);
-        const hitungTinggi = ZScoreUtil.hitungZScoreTinggi(tinggiVal);
-        const hitungLiLA = ZScoreUtil.hitungZScoreLiLA(lilaVal);
+        const zScores = ZScoreUtil.computeAllZScores({
+          berat: beratVal,
+          tinggi: tinggiVal,
+          lingkarKepala: lilaVal,
+          gender,
+          tanggalLahir: birthDate,
+          tanggalPengukuran: statDate,
+        });
 
         await this.db.$transaction(async (tx) => {
           const anak = await tx.anak.create({
@@ -269,12 +268,16 @@ class AnakService extends BaseService {
               berat: beratVal,
               tinggi: tinggiVal,
               lingkar_kepala: lilaVal,
-              z_score_berat: hitungBerat.z_score_berat,
-              z_score_tinggi: hitungTinggi.z_score_tinggi,
-              z_score_lingkar_kepala: hitungLiLA.z_score_lingkar_kepala,
-              status_berat_badan: hitungBerat.status_berat_badan,
-              status_tinggi_badan: hitungTinggi.status_tinggi_badan,
-              status_lingkar_kepala: hitungLiLA.status_lingkar_kepala,
+              z_score_berat: zScores.zScoreBB,
+              z_score_tinggi: zScores.zScoreTB,
+              z_score_lingkar_kepala: zScores.zScoreLK,
+              z_score_gizi: zScores.zScoreGizi,
+              status_berat_badan: ZScoreUtil.kategoriBerat(zScores.zScoreBB),
+              status_tinggi_badan: ZScoreUtil.kategoriTinggi(zScores.zScoreTB),
+              status_lingkar_kepala: ZScoreUtil.kategoriLingkarKepala(
+                zScores.zScoreLK,
+              ),
+              status_gizi: ZScoreUtil.kategoriGizi(zScores.zScoreGizi),
             },
           });
         });
