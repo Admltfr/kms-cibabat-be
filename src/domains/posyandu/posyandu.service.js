@@ -83,21 +83,10 @@ class PosyanduService extends BaseService {
     const posyanduId = Number(id);
     const posyandu = await this.db.posyandu.findUnique({
       where: { id: posyanduId },
-      include: {
-        _count: {
-          select: { anak: true },
-        },
-      },
     });
 
     if (!posyandu) {
       throw this.error.notFound("Posyandu tidak ditemukan");
-    }
-
-    if (posyandu._count.anak > 0) {
-      throw this.error.badRequest(
-        "Tidak bisa menghapus posyandu karena masih memiliki data anak.",
-      );
     }
 
     await this.db.posyandu.delete({

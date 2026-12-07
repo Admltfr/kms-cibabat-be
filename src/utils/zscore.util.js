@@ -18,23 +18,86 @@ const bbtbPria60 = loadJson("ZScoreBeratTinggiBadanLakiLaki60.json");
 const bbtbPerempuan24 = loadJson("ZScoreBeratTinggiBadanPerempuan24.json");
 const bbtbPerempuan60 = loadJson("ZScoreBeratTinggiBadanPerempuan60.json");
 
-export const STATUS = {
+export const BBU = {
+  SANGAT_KURANG: "sangat_kurus",
+  KURANG: "kurus",
   NORMAL: "normal",
-  KURANG: "kurang",
-  STUNTING: "stunting",
-  GIZI_LEBIH: "lebih",
+  LEBIH: "gemuk",
+  UNKNOWN: "unknown",
+};
+
+export const TBU = {
+  SANGAT_PENDEK: "sangat_pendek",
+  PENDEK: "pendek",
+  NORMAL: "normal",
+  TINGGI: "tinggi",
+  UNKNOWN: "unknown",
+};
+
+export const LKU = {
+  MIKROSEFALI: "mikrosefali",
+  NORMAL: "normal",
+  MAKROSEFALI: "makrosefali",
+  UNKNOWN: "unknown",
+};
+
+export const BBTB = {
+  GIZI_BURUK: "gizi_buruk",
+  GIZI_KURANG: "gizi_kurang",
+  GIZI_BAIK: "gizi_baik",
+  BERISIKO_LEBIH: "berisiko_gizi_lebih",
+  GIZI_LEBIH: "gizi_lebih",
   OBESITAS: "obesitas",
   UNKNOWN: "unknown",
 };
 
-export const SEVERITY = {
-  [STATUS.STUNTING]: 5,
-  [STATUS.OBESITAS]: 4,
-  [STATUS.KURANG]: 3,
-  [STATUS.GIZI_LEBIH]: 2,
-  [STATUS.NORMAL]: 1,
-  [STATUS.UNKNOWN]: 0,
+export const BBTB_ORDER = [
+  BBTB.GIZI_BURUK,
+  BBTB.GIZI_KURANG,
+  BBTB.GIZI_BAIK,
+  BBTB.BERISIKO_LEBIH,
+  BBTB.GIZI_LEBIH,
+  BBTB.OBESITAS,
+];
+
+const BOBOT_NORMAL = 13;
+
+export const BOBOT_STATUS = {
+  gizi: {
+    [BBTB.GIZI_BURUK]: 1,
+    [BBTB.OBESITAS]: 4,
+    [BBTB.GIZI_KURANG]: 6,
+    [BBTB.GIZI_LEBIH]: 9,
+    [BBTB.BERISIKO_LEBIH]: 11,
+    [BBTB.GIZI_BAIK]: BOBOT_NORMAL,
+  },
+  lku: {
+    [LKU.MIKROSEFALI]: 2,
+    [LKU.MAKROSEFALI]: 3,
+    [LKU.NORMAL]: BOBOT_NORMAL,
+  },
+  tbu: {
+    [TBU.SANGAT_PENDEK]: 5,
+    [TBU.PENDEK]: 8,
+    [TBU.TINGGI]: 12,
+    [TBU.NORMAL]: BOBOT_NORMAL,
+  },
+  bbu: {
+    [BBU.SANGAT_KURANG]: 7,
+    [BBU.KURANG]: 10,
+    [BBU.LEBIH]: 11,
+    [BBU.NORMAL]: BOBOT_NORMAL,
+  },
 };
+
+export const TAHAP = {
+  DARURAT: "darurat",
+  INTERVENSI: "intervensi",
+  WASPADA: "waspada",
+  NORMAL: "normal",
+};
+
+const URUTAN_INDIKATOR = ["gizi", "lku", "tbu", "bbu"];
 
 function isZ(z) {
   return z != null && Number.isFinite(Number(z));
@@ -194,70 +257,148 @@ class ZScoreUtil {
     return "Obesitas";
   }
 
-  static overallStatus({ zScoreBB, zScoreTB, zScoreGizi }) {
-    const candidates = [];
-
-    if (isZ(zScoreTB)) {
-      const z = Number(zScoreTB);
-      candidates.push(z < -2 ? STATUS.STUNTING : STATUS.NORMAL);
-    }
-    if (isZ(zScoreGizi)) {
-      const z = Number(zScoreGizi);
-      if (z > 3) candidates.push(STATUS.OBESITAS);
-      else if (z > 2) candidates.push(STATUS.GIZI_LEBIH);
-      else if (z < -2) candidates.push(STATUS.KURANG);
-      else candidates.push(STATUS.NORMAL);
-    }
-    if (isZ(zScoreBB)) {
-      const z = Number(zScoreBB);
-      candidates.push(z < -2 ? STATUS.KURANG : STATUS.NORMAL);
-    }
-
-    if (candidates.length === 0) return STATUS.UNKNOWN;
-
-    return candidates.reduce((worst, current) =>
-      SEVERITY[current] > SEVERITY[worst] ? current : worst,
-    );
+  static classifyBBU(zscore) {
+    if (!isZ(zscore)) return BBU.UNKNOWN;
+    const z = Number(zscore);
+    if (z > 1) return BBU.LEBIH;
+    if (z >= -2 && z <= 1) return BBU.NORMAL;
+    if (z >= -3 && z < -2) return BBU.KURANG;
+    return BBU.SANGAT_KURANG;
   }
 
-  static overallStatusFromStrings({ bbuStr, tbuStr, giziStr }) {
-    const candidates = [];
+  static classifyTBU(zscore) {
+    if (!isZ(zscore)) return TBU.UNKNOWN;
+    const z = Number(zscore);
+    if (z < -3) return TBU.SANGAT_PENDEK;
+    if (z < -2) return TBU.PENDEK;
+    if (z <= 3) return TBU.NORMAL;
+    return TBU.TINGGI;
+  }
 
-    if (tbuStr) {
-      if (tbuStr === "Sangat Pendek" || tbuStr === "Pendek") {
-        candidates.push(STATUS.STUNTING);
-      } else if (tbuStr === "Normal" || tbuStr === "Tinggi") {
-        candidates.push(STATUS.NORMAL);
+  static classifyLKU(zscore) {
+    if (!isZ(zscore)) return LKU.UNKNOWN;
+    const z = Number(zscore);
+    if (z < -2) return LKU.MIKROSEFALI;
+    if (z <= 2) return LKU.NORMAL;
+    return LKU.MAKROSEFALI;
+  }
+
+  static classifyBBTB(zscore) {
+    if (!isZ(zscore)) return BBTB.UNKNOWN;
+    const z = Number(zscore);
+    if (z < -3) return BBTB.GIZI_BURUK;
+    if (z < -2) return BBTB.GIZI_KURANG;
+    if (z <= 1) return BBTB.GIZI_BAIK;
+    if (z <= 2) return BBTB.BERISIKO_LEBIH;
+    if (z <= 3) return BBTB.GIZI_LEBIH;
+    return BBTB.OBESITAS;
+  }
+
+  static normalizeBBU(s) {
+    if (!s) return BBU.UNKNOWN;
+    const map = {
+      "Sangat Kurus": BBU.SANGAT_KURANG,
+      Kurus: BBU.KURANG,
+      Normal: BBU.NORMAL,
+      Gemuk: BBU.LEBIH,
+    };
+    return map[s] ?? BBU.UNKNOWN;
+  }
+
+  static normalizeTBU(s) {
+    if (!s) return TBU.UNKNOWN;
+    const map = {
+      "Sangat Pendek": TBU.SANGAT_PENDEK,
+      Pendek: TBU.PENDEK,
+      Normal: TBU.NORMAL,
+      Tinggi: TBU.TINGGI,
+    };
+    return map[s] ?? TBU.UNKNOWN;
+  }
+
+  static normalizeLKU(s) {
+    if (!s) return LKU.UNKNOWN;
+    const map = {
+      Mikrosefali: LKU.MIKROSEFALI,
+      Normal: LKU.NORMAL,
+      Makrosefali: LKU.MAKROSEFALI,
+    };
+    return map[s] ?? LKU.UNKNOWN;
+  }
+
+  static normalizeGizi(s) {
+    if (!s) return BBTB.UNKNOWN;
+    const map = {
+      "Gizi Buruk": BBTB.GIZI_BURUK,
+      "Gizi Kurang": BBTB.GIZI_KURANG,
+      "Gizi Baik": BBTB.GIZI_BAIK,
+      "Berisiko Gizi Lebih": BBTB.BERISIKO_LEBIH,
+      "Beresiko Gizi Lebih": BBTB.BERISIKO_LEBIH,
+      "Gizi Lebih": BBTB.GIZI_LEBIH,
+      Obesitas: BBTB.OBESITAS,
+    };
+    return map[s] ?? BBTB.UNKNOWN;
+  }
+
+  static tahapFromBobot(bobot) {
+    if (bobot == null) return null;
+    if (bobot <= 4) return TAHAP.DARURAT;
+    if (bobot <= 9) return TAHAP.INTERVENSI;
+    if (bobot <= 12) return TAHAP.WASPADA;
+    return TAHAP.NORMAL;
+  }
+
+  static toneFromBobot(bobot) {
+    if (bobot == null) return "unknown";
+    if (bobot <= 9) return "danger";
+    if (bobot <= 12) return "warning";
+    return "normal";
+  }
+
+  static pilihStatusPrioritas(kategori) {
+    let terpilih = null;
+    for (const key of URUTAN_INDIKATOR) {
+      const status = kategori[key];
+      const bobot = BOBOT_STATUS[key]?.[status];
+      if (bobot == null) continue;
+      if (!terpilih || bobot < terpilih.bobot) {
+        terpilih = { type: key, status, bobot };
       }
     }
+    return terpilih ?? { type: "status", status: "unknown", bobot: null };
+  }
 
-    if (giziStr) {
-      if (giziStr === "Obesitas") candidates.push(STATUS.OBESITAS);
-      else if (giziStr === "Gizi Lebih") candidates.push(STATUS.GIZI_LEBIH);
-      else if (giziStr === "Gizi Buruk" || giziStr === "Gizi Kurang") {
-        candidates.push(STATUS.KURANG);
-      } else if (
-        giziStr === "Gizi Baik" ||
-        giziStr === "Berisiko Gizi Lebih" ||
-        giziStr === "Beresiko Gizi Lebih"
-      ) {
-        candidates.push(STATUS.NORMAL);
-      }
+  static overallStatus({ zScoreBB, zScoreTB, zScoreLK, zScoreGizi }) {
+    return this.pilihStatusPrioritas({
+      bbu: this.classifyBBU(zScoreBB),
+      tbu: this.classifyTBU(zScoreTB),
+      lku: this.classifyLKU(zScoreLK),
+      gizi: this.classifyBBTB(zScoreGizi),
+    });
+  }
+
+  static overallStatusFromStatistik(stat) {
+    if (!stat) {
+      return { type: "status", status: "unknown", bobot: null };
     }
+    const bbu =
+      this.classifyBBU(stat.z_score_berat) !== BBU.UNKNOWN
+        ? this.classifyBBU(stat.z_score_berat)
+        : this.normalizeBBU(stat.status_berat_badan);
+    const tbu =
+      this.classifyTBU(stat.z_score_tinggi) !== TBU.UNKNOWN
+        ? this.classifyTBU(stat.z_score_tinggi)
+        : this.normalizeTBU(stat.status_tinggi_badan);
+    const lku =
+      this.classifyLKU(stat.z_score_lingkar_kepala) !== LKU.UNKNOWN
+        ? this.classifyLKU(stat.z_score_lingkar_kepala)
+        : this.normalizeLKU(stat.status_lingkar_kepala);
+    const gizi =
+      this.classifyBBTB(stat.z_score_gizi) !== BBTB.UNKNOWN
+        ? this.classifyBBTB(stat.z_score_gizi)
+        : this.normalizeGizi(stat.status_gizi);
 
-    if (bbuStr) {
-      if (bbuStr === "Sangat Kurus" || bbuStr === "Kurus") {
-        candidates.push(STATUS.KURANG);
-      } else if (bbuStr === "Normal" || bbuStr === "Gemuk") {
-        candidates.push(STATUS.NORMAL);
-      }
-    }
-
-    if (candidates.length === 0) return STATUS.UNKNOWN;
-
-    return candidates.reduce((worst, current) =>
-      SEVERITY[current] > SEVERITY[worst] ? current : worst,
-    );
+    return this.pilihStatusPrioritas({ bbu, tbu, lku, gizi });
   }
 }
 
