@@ -36,8 +36,8 @@ model User {
   deleted_at     DateTime?
 
   role     Role?     @relation(fields: [id_role], references: [id])
-  desa     Desa?     @relation(fields: [id_desa], references: [id])
-  posyandu Posyandu? @relation(fields: [id_posyandu], references: [id])
+  desa     Desa?     @relation(fields: [id_desa], references: [id], onDelete: Cascade)
+  posyandu Posyandu? @relation(fields: [id_posyandu], references: [id], onDelete: Cascade)
   anak     Anak[]
   posts    Post[]
   comments Comment[]
@@ -92,7 +92,7 @@ model Posyandu {
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  desa  Desa?  @relation(fields: [id_desa], references: [id])
+  desa  Desa?  @relation(fields: [id_desa], references: [id], onDelete: Cascade)
   users User[]
   anak  Anak[]
 
@@ -118,9 +118,9 @@ model Anak {
   created_at              DateTime  @default(now())
   updated_at              DateTime  @updatedAt
 
-  desa      Desa?           @relation(fields: [id_desa], references: [id])
-  posyandu  Posyandu?       @relation(fields: [id_posyandu], references: [id])
-  orangTua  User?           @relation(fields: [id_orang_tua], references: [id])
+  desa      Desa?           @relation(fields: [id_desa], references: [id], onDelete: Cascade)
+  posyandu  Posyandu?       @relation(fields: [id_posyandu], references: [id], onDelete: Cascade)
+  orangTua  User?           @relation(fields: [id_orang_tua], references: [id], onDelete: SetNull)
   statistik StatistikAnak[]
 
   @@map("data_anak")
@@ -202,7 +202,7 @@ model Reminder {
   created_at       DateTime @default(now())
   updated_at       DateTime @updatedAt
 
-  desa Desa? @relation(fields: [id_desa], references: [id])
+  desa Desa? @relation(fields: [id_desa], references: [id], onDelete: Cascade)
 
   @@map("reminders")
 }

@@ -166,17 +166,25 @@ class StatistikService extends BaseService {
       orderBy: { date: "desc" },
     });
 
-    return list.map((item) => ({
-      ...item,
-      statistik: {
-        berat: ZScoreUtil.kategoriBerat(item.z_score_berat),
-        tinggi: ZScoreUtil.kategoriTinggi(item.z_score_tinggi),
-        lingkar_kepala: ZScoreUtil.kategoriLingkarKepala(
-          item.z_score_lingkar_kepala,
-        ),
-        gizi: ZScoreUtil.kategoriGizi(item.z_score_gizi),
-      },
-    }));
+    return list.map((item) => {
+      const status_prioritas = ZScoreUtil.overallStatusFromStatistik(item);
+      const tahap = ZScoreUtil.tahapFromBobot(status_prioritas?.bobot);
+      const tone = ZScoreUtil.toneFromBobot(status_prioritas?.bobot);
+      return {
+        ...item,
+        statistik: {
+          berat: ZScoreUtil.kategoriBerat(item.z_score_berat),
+          tinggi: ZScoreUtil.kategoriTinggi(item.z_score_tinggi),
+          lingkar_kepala: ZScoreUtil.kategoriLingkarKepala(
+            item.z_score_lingkar_kepala,
+          ),
+          gizi: ZScoreUtil.kategoriGizi(item.z_score_gizi),
+        },
+        status_prioritas,
+        tahap,
+        tone,
+      };
+    });
   }
 
   async showAllByOrtu(parentUser) {

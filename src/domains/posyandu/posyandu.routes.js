@@ -159,6 +159,22 @@ class PosyanduRoutes extends BaseRoutes {
 
     this.register({
       method: "get",
+      path: "/export-data-anak-csv",
+      auth: true,
+      summary: "Export Posyandu Measurements CSV by Month/Year",
+      handler: AnakController.exportDataAnakPosyanduCSV.bind(AnakController),
+    });
+
+    this.register({
+      method: "get",
+      path: "/export-data-anak-xls",
+      auth: true,
+      summary: "Export Posyandu Measurements XLS by Month/Year",
+      handler: AnakController.exportDataAnakPosyanduXLS.bind(AnakController),
+    });
+
+    this.register({
+      method: "get",
       path: "/data-anak/belum-approve",
       auth: true,
       summary: "Get Unapproved Children in Posyandu",

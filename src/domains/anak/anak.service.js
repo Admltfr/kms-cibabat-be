@@ -92,11 +92,22 @@ class AnakService extends BaseService {
       let status_tinggi_terakhir = null;
       let status_lingkaran_kepala_terakhir = null;
       let status_gizi_terakhir = null;
+      let status_prioritas = null;
+      let tahap = null;
+      let tone = "unknown";
+      let perlu_perhatian = false;
 
       let berat_badan = { gemuk: 0, normal: 0, kurus: 0, sangat_kurus: 0 };
       let tinggi_badan = { tinggi: 0, normal: 0, pendek: 0, sangat_pendek: 0 };
       let lingkar_kepala = { makrosefali: 0, normal: 0, mikrosefali: 0 };
-      let gizi = { normal: 0, kurang: 0, stunting: 0, lebih: 0, obesitas: 0 };
+      let gizi = {
+        gizi_buruk: 0,
+        gizi_kurang: 0,
+        gizi_baik: 0,
+        berisiko_gizi_lebih: 0,
+        gizi_lebih: 0,
+        obesitas: 0,
+      };
 
       if (latestStatistik) {
         status_berat_terakhir = latestStatistik.status_berat_badan;
@@ -104,6 +115,11 @@ class AnakService extends BaseService {
         status_lingkaran_kepala_terakhir =
           latestStatistik.status_lingkar_kepala;
         status_gizi_terakhir = latestStatistik.status_gizi;
+
+        status_prioritas = ZScoreUtil.overallStatusFromStatistik(latestStatistik);
+        tahap = ZScoreUtil.tahapFromBobot(status_prioritas?.bobot);
+        tone = ZScoreUtil.toneFromBobot(status_prioritas?.bobot);
+        perlu_perhatian = tahap != null && tahap !== "normal";
 
         berat_badan = {
           gemuk: latestStatistik.status_berat_badan === "Gemuk" ? 1 : 0,
@@ -129,20 +145,12 @@ class AnakService extends BaseService {
             latestStatistik.status_lingkar_kepala === "Mikrosefali" ? 1 : 0,
         };
 
-        let overallGizi = ZScoreUtil.overallStatus({
-          zScoreBB: latestStatistik.z_score_berat,
-          zScoreTB: latestStatistik.z_score_tinggi,
-          zScoreGizi: latestStatistik.z_score_gizi,
-        });
-        if (overallGizi === "unknown") {
-          overallGizi = ZScoreUtil.overallStatusFromStrings({
-            bbuStr: latestStatistik.status_berat_badan,
-            tbuStr: latestStatistik.status_tinggi_badan,
-            giziStr: latestStatistik.status_gizi,
-          });
+        let giziKey = ZScoreUtil.classifyBBTB(latestStatistik.z_score_gizi);
+        if (giziKey === "unknown") {
+          giziKey = ZScoreUtil.normalizeGizi(latestStatistik.status_gizi);
         }
-        if (overallGizi !== "unknown" && gizi[overallGizi] !== undefined) {
-          gizi[overallGizi] = 1;
+        if (giziKey !== "unknown" && gizi[giziKey] !== undefined) {
+          gizi[giziKey] = 1;
         }
       }
 
@@ -152,6 +160,10 @@ class AnakService extends BaseService {
         status_tinggi_terakhir,
         status_lingkaran_kepala_terakhir,
         status_gizi_terakhir,
+        status_prioritas,
+        tahap,
+        tone,
+        perlu_perhatian,
         berat_badan,
         tinggi_badan,
         lingkar_kepala,
@@ -410,6 +422,10 @@ class AnakService extends BaseService {
   }
 
   async exportDataAnakCSV2(kader) {
+    if (!kader || !kader.id_posyandu) {
+      throw this.error.forbidden("User tidak memiliki posyandu");
+    }
+
     const fiveNineMonthsAgo = new Date();
     fiveNineMonthsAgo.setMonth(fiveNineMonthsAgo.getMonth() - 60);
 
@@ -419,10 +435,15 @@ class AnakService extends BaseService {
         tanggal_lahir: {
           gt: fiveNineMonthsAgo,
         },
+        status: true,
       },
       include: {
         orangTua: true,
         posyandu: true,
+        statistik: {
+          orderBy: { date: "desc" },
+          take: 1,
+        },
       },
     });
 
@@ -433,7 +454,8 @@ class AnakService extends BaseService {
     const posyanduName = anak[0]?.posyandu?.nama || "Posyandu";
 
     let csv = `Posyandu: ${posyanduName}\n\n`;
-    csv += "Nama Anak,Tanggal Lahir,Umur,Jenis Kelamin,Alamat,Nama Orang Tua\n";
+    csv +=
+      "Nama Anak,Tanggal Lahir,Umur,Jenis Kelamin,Alamat,Nama Orang Tua,Tanggal Ukur Terakhir,Berat (kg),Tinggi (cm),Lingkar Kepala (cm),BB/U,TB/U,LK/U,Status Gizi (BB/TB)\n";
 
     for (const item of anak) {
       const birth = item.tanggal_lahir ? moment(item.tanggal_lahir) : null;
@@ -444,17 +466,44 @@ class AnakService extends BaseService {
           : "Perempuan";
       const parentName = item.nama_orang_tua || item.orangTua?.nama || "N/A";
       const birthStr = birth ? birth.format("YYYY-MM-DD") : "N/A";
+      const latest = item.statistik?.[0] || null;
+      const tglUkur = latest?.date
+        ? moment(latest.date).format("YYYY-MM-DD")
+        : "-";
+      const berat = latest?.berat ?? "-";
+      const tinggi = latest?.tinggi ?? "-";
+      const lk = latest?.lingkar_kepala ?? "-";
+      const bbu =
+        (latest
+          ? ZScoreUtil.kategoriBerat(latest.z_score_berat) ||
+            latest.status_berat_badan
+          : null) || "-";
+      const tbu =
+        (latest
+          ? ZScoreUtil.kategoriTinggi(latest.z_score_tinggi) ||
+            latest.status_tinggi_badan
+          : null) || "-";
+      const lku =
+        (latest
+          ? ZScoreUtil.kategoriLingkarKepala(latest.z_score_lingkar_kepala) ||
+            latest.status_lingkar_kepala
+          : null) || "-";
+      const gizi =
+        (latest
+          ? ZScoreUtil.kategoriGizi(latest.z_score_gizi) || latest.status_gizi
+          : null) || "-";
 
-      csv += `"${item.nama || ""}","${birthStr}","${ageMonths} Bulan","${gender}","${item.alamat || ""}","${parentName}"\n`;
+      csv += `"${item.nama || ""}","${birthStr}","${ageMonths} Bulan","${gender}","${item.alamat || ""}","${parentName}","${tglUkur}","${berat}","${tinggi}","${lk}","${bbu}","${tbu}","${lku}","${gizi}"\n`;
     }
 
     return csv;
   }
 
   async getExportCollection(desaId, bulan, tahun, posyanduId) {
-    const whereAnak = {
-      id_desa: Number(desaId),
-    };
+    const whereAnak = {};
+    if (desaId) {
+      whereAnak.id_desa = Number(desaId);
+    }
 
     if (posyanduId && posyanduId !== "all") {
       whereAnak.id_posyandu = Number(posyanduId);
@@ -498,7 +547,7 @@ class AnakService extends BaseService {
 
   generateCSV(collection) {
     let csv =
-      "Nama,JK,Tanggal Lahir,Nama Orang Tua,Posyandu,Alamat,Tanggal Pengukuran,Berat,Tinggi,Lingkar Kepala,BB/U,ZS - BB/U,TB/U,ZS - TB/U,LK/U,ZS - LK/U\n";
+      "Nama,JK,Tanggal Lahir,Nama Orang Tua,Posyandu,Alamat,Tanggal Pengukuran,Berat,Tinggi,Lingkar Kepala,BB/U,ZS - BB/U,TB/U,ZS - TB/U,LK/U,ZS - LK/U,BB/TB (Status Gizi),ZS - BB/TB\n";
 
     for (const data of collection) {
       const nama = data.anak?.nama || "N/A";
@@ -516,15 +565,26 @@ class AnakService extends BaseService {
       const berat = data.berat ?? "N/A";
       const tinggi = data.tinggi ?? "N/A";
       const lk = data.lingkar_kepala ?? "N/A";
-      const bbu = ZScoreUtil.kategoriBerat(data.z_score_berat) || "N/A";
+      const bbu =
+        ZScoreUtil.kategoriBerat(data.z_score_berat) ||
+        data.status_berat_badan ||
+        "N/A";
       const zsBbu = data.z_score_berat ?? "N/A";
-      const tbu = ZScoreUtil.kategoriTinggi(data.z_score_tinggi) || "N/A";
+      const tbu =
+        ZScoreUtil.kategoriTinggi(data.z_score_tinggi) ||
+        data.status_tinggi_badan ||
+        "N/A";
       const zsTbu = data.z_score_tinggi ?? "N/A";
       const lku =
-        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) || "N/A";
+        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) ||
+        data.status_lingkar_kepala ||
+        "N/A";
       const zsLku = data.z_score_lingkar_kepala ?? "N/A";
+      const gizi =
+        ZScoreUtil.kategoriGizi(data.z_score_gizi) || data.status_gizi || "N/A";
+      const zsGizi = data.z_score_gizi ?? "N/A";
 
-      csv += `"${nama}","${jk}","${tglLahir}","${namaOrtu}","${posyandu}","${alamat}","${tglUkur}","${berat}","${tinggi}","${lk}","${bbu}","${zsBbu}","${tbu}","${zsTbu}","${lku}","${zsLku}"\n`;
+      csv += `"${nama}","${jk}","${tglLahir}","${namaOrtu}","${posyandu}","${alamat}","${tglUkur}","${berat}","${tinggi}","${lk}","${bbu}","${zsBbu}","${tbu}","${zsTbu}","${lku}","${zsLku}","${gizi}","${zsGizi}"\n`;
     }
 
     return csv;
@@ -548,6 +608,8 @@ class AnakService extends BaseService {
       "ZS - TB/U",
       "LK/U",
       "ZS - LK/U",
+      "BB/TB (Status Gizi)",
+      "ZS - BB/TB",
     ];
 
     let output = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -582,13 +644,24 @@ class AnakService extends BaseService {
       const berat = data.berat ?? "N/A";
       const tinggi = data.tinggi ?? "N/A";
       const lk = data.lingkar_kepala ?? "N/A";
-      const bbu = ZScoreUtil.kategoriBerat(data.z_score_berat) || "N/A";
+      const bbu =
+        ZScoreUtil.kategoriBerat(data.z_score_berat) ||
+        data.status_berat_badan ||
+        "N/A";
       const zsBbu = data.z_score_berat ?? "N/A";
-      const tbu = ZScoreUtil.kategoriTinggi(data.z_score_tinggi) || "N/A";
+      const tbu =
+        ZScoreUtil.kategoriTinggi(data.z_score_tinggi) ||
+        data.status_tinggi_badan ||
+        "N/A";
       const zsTbu = data.z_score_tinggi ?? "N/A";
       const lku =
-        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) || "N/A";
+        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) ||
+        data.status_lingkar_kepala ||
+        "N/A";
       const zsLku = data.z_score_lingkar_kepala ?? "N/A";
+      const gizi =
+        ZScoreUtil.kategoriGizi(data.z_score_gizi) || data.status_gizi || "N/A";
+      const zsGizi = data.z_score_gizi ?? "N/A";
 
       const vals = [
         nama,
@@ -607,6 +680,8 @@ class AnakService extends BaseService {
         zsTbu,
         lku,
         zsLku,
+        gizi,
+        zsGizi,
       ];
 
       output += "<Row>\n";

@@ -51,10 +51,11 @@ class DesaService extends BaseService {
         mikrosefali: 0,
       },
       gizi: {
-        normal: 0,
-        kurang: 0,
-        stunting: 0,
-        lebih: 0,
+        gizi_buruk: 0,
+        gizi_kurang: 0,
+        gizi_baik: 0,
+        berisiko_gizi_lebih: 0,
+        gizi_lebih: 0,
         obesitas: 0,
       },
     };
@@ -94,10 +95,11 @@ class DesaService extends BaseService {
           mikrosefali: 0,
         },
         gizi: {
-          normal: 0,
-          kurang: 0,
-          stunting: 0,
-          lebih: 0,
+          gizi_buruk: 0,
+          gizi_kurang: 0,
+          gizi_baik: 0,
+          berisiko_gizi_lebih: 0,
+          gizi_lebih: 0,
           obesitas: 0,
         },
       };
@@ -155,18 +157,10 @@ class DesaService extends BaseService {
             break;
         }
 
-        // GIZI
-        let giziStatus = ZScoreUtil.overallStatus({
-          zScoreBB: latestStatistik.z_score_berat,
-          zScoreTB: latestStatistik.z_score_tinggi,
-          zScoreGizi: latestStatistik.z_score_gizi,
-        });
+        // GIZI (BB/TB)
+        let giziStatus = ZScoreUtil.classifyBBTB(latestStatistik.z_score_gizi);
         if (giziStatus === "unknown") {
-          giziStatus = ZScoreUtil.overallStatusFromStrings({
-            bbuStr: latestStatistik.status_berat_badan,
-            tbuStr: latestStatistik.status_tinggi_badan,
-            giziStr: latestStatistik.status_gizi,
-          });
+          giziStatus = ZScoreUtil.normalizeGizi(latestStatistik.status_gizi);
         }
         if (
           giziStatus !== "unknown" &&

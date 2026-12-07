@@ -107,6 +107,56 @@ class AnakController extends BaseController {
     res.setHeader("Expires", "0");
     return res.send(xls);
   };
+
+  exportDataAnakPosyanduCSV = async (req, res) => {
+    if (!req.user || !req.user.id_posyandu) {
+      throw this.error.forbidden("User tidak memiliki posyandu");
+    }
+    const { bulan, tahun } = req.query;
+    if (!bulan || !tahun) {
+      throw this.error.badRequest("Parameter bulan dan tahun harus diisi");
+    }
+
+    const collection = await this.service.getExportCollection(
+      null,
+      bulan,
+      tahun,
+      req.user.id_posyandu,
+    );
+    const csv = this.service.generateCSV(collection);
+
+    res.setHeader("Content-Type", "text/csv");
+    res.setHeader("Content-Disposition", "attachment; filename=data-anak-posyandu.csv");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader("Expires", "0");
+    return res.send(csv);
+  };
+
+  exportDataAnakPosyanduXLS = async (req, res) => {
+    if (!req.user || !req.user.id_posyandu) {
+      throw this.error.forbidden("User tidak memiliki posyandu");
+    }
+    const { bulan, tahun } = req.query;
+    if (!bulan || !tahun) {
+      throw this.error.badRequest("Parameter bulan dan tahun harus diisi");
+    }
+
+    const collection = await this.service.getExportCollection(
+      null,
+      bulan,
+      tahun,
+      req.user.id_posyandu,
+    );
+    const xls = this.service.generateXMLSpreadsheet(collection);
+
+    res.setHeader("Content-Type", "application/vnd.ms-excel");
+    res.setHeader("Content-Disposition", "attachment; filename=data-anak-posyandu.xls");
+    res.setHeader("Pragma", "no-cache");
+    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader("Expires", "0");
+    return res.send(xls);
+  };
 }
 
 export default new AnakController();
