@@ -169,7 +169,15 @@ class PosyanduRoutes extends BaseRoutes {
       method: "get",
       path: "/export-data-anak-xls",
       auth: true,
-      summary: "Export Posyandu Measurements XLS by Month/Year",
+      summary: "Export Posyandu Measurements XLSX by Month/Year",
+      handler: AnakController.exportDataAnakPosyanduXLS.bind(AnakController),
+    });
+
+    this.register({
+      method: "get",
+      path: "/export-data-anak-xlsx",
+      auth: true,
+      summary: "Export Posyandu Measurements XLSX by Month/Year",
       handler: AnakController.exportDataAnakPosyanduXLS.bind(AnakController),
     });
 

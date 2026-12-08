@@ -545,53 +545,8 @@ class AnakService extends BaseService {
     return collection;
   }
 
-  generateCSV(collection) {
-    let csv =
-      "Nama,JK,Tanggal Lahir,Nama Orang Tua,Posyandu,Alamat,Tanggal Pengukuran,Berat,Tinggi,Lingkar Kepala,BB/U,ZS - BB/U,TB/U,ZS - TB/U,LK/U,ZS - LK/U,BB/TB (Status Gizi),ZS - BB/TB\n";
-
-    for (const data of collection) {
-      const nama = data.anak?.nama || "N/A";
-      const jk = data.anak?.gender || "N/A";
-      const tglLahir = data.anak?.tanggal_lahir
-        ? moment(data.anak.tanggal_lahir).format("YYYY-MM-DD")
-        : "N/A";
-      const namaOrtu =
-        data.anak?.nama_orang_tua || data.anak?.orangTua?.nama || "N/A";
-      const posyandu = data.anak?.posyandu?.nama || "N/A";
-      const alamat = data.anak?.posyandu?.alamat || "N/A";
-      const tglUkur = data.date
-        ? moment(data.date).format("YYYY-MM-DD")
-        : "N/A";
-      const berat = data.berat ?? "N/A";
-      const tinggi = data.tinggi ?? "N/A";
-      const lk = data.lingkar_kepala ?? "N/A";
-      const bbu =
-        ZScoreUtil.kategoriBerat(data.z_score_berat) ||
-        data.status_berat_badan ||
-        "N/A";
-      const zsBbu = data.z_score_berat ?? "N/A";
-      const tbu =
-        ZScoreUtil.kategoriTinggi(data.z_score_tinggi) ||
-        data.status_tinggi_badan ||
-        "N/A";
-      const zsTbu = data.z_score_tinggi ?? "N/A";
-      const lku =
-        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) ||
-        data.status_lingkar_kepala ||
-        "N/A";
-      const zsLku = data.z_score_lingkar_kepala ?? "N/A";
-      const gizi =
-        ZScoreUtil.kategoriGizi(data.z_score_gizi) || data.status_gizi || "N/A";
-      const zsGizi = data.z_score_gizi ?? "N/A";
-
-      csv += `"${nama}","${jk}","${tglLahir}","${namaOrtu}","${posyandu}","${alamat}","${tglUkur}","${berat}","${tinggi}","${lk}","${bbu}","${zsBbu}","${tbu}","${zsTbu}","${lku}","${zsLku}","${gizi}","${zsGizi}"\n`;
-    }
-
-    return csv;
-  }
-
-  generateXMLSpreadsheet(collection) {
-    const columns = [
+  getExportHeaders() {
+    return [
       "Nama",
       "JK",
       "Tanggal Lahir",
@@ -603,99 +558,84 @@ class AnakService extends BaseService {
       "Tinggi",
       "Lingkar Kepala",
       "BB/U",
-      "ZS - BB/U",
       "TB/U",
-      "ZS - TB/U",
       "LK/U",
-      "ZS - LK/U",
       "BB/TB (Status Gizi)",
-      "ZS - BB/TB",
     ];
+  }
 
-    let output = '<?xml version="1.0" encoding="UTF-8"?>\n';
-    output += '<?mso-application progid="Excel.Sheet"?>\n';
-    output += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ';
-    output += 'xmlns:o="urn:schemas-microsoft-com:office:office" ';
-    output += 'xmlns:x="urn:schemas-microsoft-com:office:excel" ';
-    output += 'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" ';
-    output += 'xmlns:html="http://www.w3.org/TR/REC-html40">\n';
-    output += '<Worksheet ss:Name="Data Anak">\n';
-    output += "<Table>\n";
+  formatExportRow(data) {
+    const nama = data.anak?.nama || "N/A";
+    const jk = data.anak?.gender || "N/A";
+    const tglLahir = data.anak?.tanggal_lahir
+      ? moment(data.anak.tanggal_lahir).format("YYYY-MM-DD")
+      : "N/A";
+    const namaOrtu =
+      data.anak?.nama_orang_tua || data.anak?.orangTua?.nama || "N/A";
+    const posyandu = data.anak?.posyandu?.nama || "N/A";
+    const alamat = data.anak?.posyandu?.alamat || "N/A";
+    const tglUkur = data.date
+      ? moment(data.date).format("YYYY-MM-DD")
+      : "N/A";
+    const berat = data.berat ?? "N/A";
+    const tinggi = data.tinggi ?? "N/A";
+    const lk = data.lingkar_kepala ?? "N/A";
+    const bbu =
+      ZScoreUtil.kategoriBerat(data.z_score_berat) ||
+      data.status_berat_badan ||
+      "N/A";
+    const tbu =
+      ZScoreUtil.kategoriTinggi(data.z_score_tinggi) ||
+      data.status_tinggi_badan ||
+      "N/A";
+    const lku =
+      ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) ||
+      data.status_lingkar_kepala ||
+      "N/A";
+    const gizi =
+      ZScoreUtil.kategoriGizi(data.z_score_gizi) || data.status_gizi || "N/A";
 
-    output += "<Row>\n";
-    for (const col of columns) {
-      output += `<Cell><Data ss:Type="String">${col}</Data></Cell>\n`;
-    }
-    output += "</Row>\n";
+    return [
+      nama,
+      jk,
+      tglLahir,
+      namaOrtu,
+      posyandu,
+      alamat,
+      tglUkur,
+      berat,
+      tinggi,
+      lk,
+      bbu,
+      tbu,
+      lku,
+      gizi,
+    ];
+  }
+
+  generateCSV(collection) {
+    const headers = this.getExportHeaders();
+    let csv = `${headers.join(",")}\n`;
 
     for (const data of collection) {
-      const nama = data.anak?.nama || "N/A";
-      const jk = data.anak?.gender || "N/A";
-      const tglLahir = data.anak?.tanggal_lahir
-        ? moment(data.anak.tanggal_lahir).format("YYYY-MM-DD")
-        : "N/A";
-      const namaOrtu =
-        data.anak?.nama_orang_tua || data.anak?.orangTua?.nama || "N/A";
-      const posyandu = data.anak?.posyandu?.nama || "N/A";
-      const alamat = data.anak?.posyandu?.alamat || "N/A";
-      const tglUkur = data.date
-        ? moment(data.date).format("YYYY-MM-DD")
-        : "N/A";
-      const berat = data.berat ?? "N/A";
-      const tinggi = data.tinggi ?? "N/A";
-      const lk = data.lingkar_kepala ?? "N/A";
-      const bbu =
-        ZScoreUtil.kategoriBerat(data.z_score_berat) ||
-        data.status_berat_badan ||
-        "N/A";
-      const zsBbu = data.z_score_berat ?? "N/A";
-      const tbu =
-        ZScoreUtil.kategoriTinggi(data.z_score_tinggi) ||
-        data.status_tinggi_badan ||
-        "N/A";
-      const zsTbu = data.z_score_tinggi ?? "N/A";
-      const lku =
-        ZScoreUtil.kategoriLingkarKepala(data.z_score_lingkar_kepala) ||
-        data.status_lingkar_kepala ||
-        "N/A";
-      const zsLku = data.z_score_lingkar_kepala ?? "N/A";
-      const gizi =
-        ZScoreUtil.kategoriGizi(data.z_score_gizi) || data.status_gizi || "N/A";
-      const zsGizi = data.z_score_gizi ?? "N/A";
-
-      const vals = [
-        nama,
-        jk,
-        tglLahir,
-        namaOrtu,
-        posyandu,
-        alamat,
-        tglUkur,
-        berat,
-        tinggi,
-        lk,
-        bbu,
-        zsBbu,
-        tbu,
-        zsTbu,
-        lku,
-        zsLku,
-        gizi,
-        zsGizi,
-      ];
-
-      output += "<Row>\n";
-      for (const val of vals) {
-        output += `<Cell><Data ss:Type="String">${String(val).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</Data></Cell>\n`;
-      }
-      output += "</Row>\n";
+      const row = this.formatExportRow(data).map(
+        (v) => `"${String(v).replace(/"/g, '""')}"`,
+      );
+      csv += `${row.join(",")}\n`;
     }
 
-    output += "</Table>\n";
-    output += "</Worksheet>\n";
-    output += "</Workbook>\n";
+    return csv;
+  }
 
-    return output;
+  generateXLSX(collection) {
+    const rows = [
+      this.getExportHeaders(),
+      ...collection.map((data) => this.formatExportRow(data)),
+    ];
+    const worksheet = xlsx.utils.aoa_to_sheet(rows);
+    const workbook = xlsx.utils.book_new();
+    xlsx.utils.book_append_sheet(workbook, worksheet, "Data Anak");
+    return xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
   }
 }
 
