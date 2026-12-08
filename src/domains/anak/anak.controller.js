@@ -98,14 +98,17 @@ class AnakController extends BaseController {
     }
 
     const collection = await this.service.getExportCollection(desa, bulan, tahun, id);
-    const xls = this.service.generateXMLSpreadsheet(collection);
+    const buffer = this.service.generateXLSX(collection);
 
-    res.setHeader("Content-Type", "application/vnd.ms-excel");
-    res.setHeader("Content-Disposition", "attachment; filename=data-anak.xls");
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader("Content-Disposition", "attachment; filename=data-anak.xlsx");
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
     res.setHeader("Expires", "0");
-    return res.send(xls);
+    return res.send(buffer);
   };
 
   exportDataAnakPosyanduCSV = async (req, res) => {
@@ -148,14 +151,20 @@ class AnakController extends BaseController {
       tahun,
       req.user.id_posyandu,
     );
-    const xls = this.service.generateXMLSpreadsheet(collection);
+    const buffer = this.service.generateXLSX(collection);
 
-    res.setHeader("Content-Type", "application/vnd.ms-excel");
-    res.setHeader("Content-Disposition", "attachment; filename=data-anak-posyandu.xls");
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    );
+    res.setHeader(
+      "Content-Disposition",
+      "attachment; filename=data-anak-posyandu.xlsx",
+    );
     res.setHeader("Pragma", "no-cache");
     res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
     res.setHeader("Expires", "0");
-    return res.send(xls);
+    return res.send(buffer);
   };
 }
 

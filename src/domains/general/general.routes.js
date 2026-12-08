@@ -98,7 +98,14 @@ class GeneralRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/export-data-anak-xls",
-      summary: "Export Data Anak XLS by Desa/Month/Year",
+      summary: "Export Data Anak XLSX by Desa/Month/Year",
+      handler: AnakController.exportDataAnakXLS.bind(AnakController),
+    });
+
+    this.register({
+      method: "get",
+      path: "/export-data-anak-xlsx",
+      summary: "Export Data Anak XLSX by Desa/Month/Year",
       handler: AnakController.exportDataAnakXLS.bind(AnakController),
     });
 
