@@ -10,9 +10,12 @@ const createAnakByParentSchema = Joi.object({
     "any.required": "Tanggal lahir harus diisi.",
   }),
   alamat: Joi.string().allow(null, ""),
-  gender: Joi.string().valid("LAKI_LAKI", "PEREMPUAN", "Laki-laki", "Perempuan").required().messages({
-    "any.required": "Jenis kelamin harus dipilih.",
-  }),
+  gender: Joi.string()
+    .valid("LAKI_LAKI", "PEREMPUAN", "Laki-laki", "Perempuan")
+    .required()
+    .messages({
+      "any.required": "Jenis kelamin harus dipilih.",
+    }),
   image: Joi.string().allow(null, ""),
 });
 
@@ -26,9 +29,12 @@ const createAnakByKaderSchema = Joi.object({
     "any.required": "Tanggal lahir harus diisi.",
   }),
   alamat: Joi.string().allow(null, ""),
-  gender: Joi.string().valid("LAKI_LAKI", "PEREMPUAN", "Laki-laki", "Perempuan").required().messages({
-    "any.required": "Jenis kelamin harus dipilih.",
-  }),
+  gender: Joi.string()
+    .valid("LAKI_LAKI", "PEREMPUAN", "Laki-laki", "Perempuan")
+    .required()
+    .messages({
+      "any.required": "Jenis kelamin harus dipilih.",
+    }),
   image: Joi.string().allow(null, ""),
   id_orang_tua: Joi.number().integer().required().messages({
     "any.required": "Orang tua harus dipilih.",
@@ -40,7 +46,12 @@ const updateAnakSchema = Joi.object({
   panggilan: Joi.string().allow(null, ""),
   tanggal_lahir: Joi.date().iso(),
   alamat: Joi.string().allow(null, ""),
-  gender: Joi.string().valid("LAKI_LAKI", "PEREMPUAN", "Laki-laki", "Perempuan"),
+  gender: Joi.string().valid(
+    "LAKI_LAKI",
+    "PEREMPUAN",
+    "Laki-laki",
+    "Perempuan",
+  ),
   image: Joi.string().allow(null, ""),
   id_orang_tua: Joi.number().integer().allow(null),
   id_posyandu: Joi.number().integer().allow(null),
@@ -48,8 +59,4 @@ const updateAnakSchema = Joi.object({
   status: Joi.boolean().allow(0, 1),
 });
 
-export {
-  createAnakByParentSchema,
-  createAnakByKaderSchema,
-  updateAnakSchema,
-};
+export { createAnakByParentSchema, createAnakByKaderSchema, updateAnakSchema };
