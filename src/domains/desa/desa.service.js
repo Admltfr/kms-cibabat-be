@@ -158,15 +158,30 @@ class DesaService extends BaseService {
         }
 
         // GIZI (BB/TB)
-        let giziStatus = ZScoreUtil.classifyBBTB(latestStatistik.z_score_gizi);
-        if (giziStatus === "unknown") {
-          giziStatus = ZScoreUtil.normalizeGizi(latestStatistik.status_gizi);
-        }
-        if (
-          giziStatus !== "unknown" &&
-          statistik.gizi[giziStatus] !== undefined
-        ) {
-          statistik.gizi[giziStatus]++;
+        const statusGizi =
+          ZScoreUtil.kategoriGizi(latestStatistik.z_score_gizi) ??
+          latestStatistik.status_gizi;
+
+        switch (statusGizi) {
+          case "Gizi Buruk":
+            statistik.gizi.gizi_buruk++;
+            break;
+          case "Gizi Kurang":
+            statistik.gizi.gizi_kurang++;
+            break;
+          case "Gizi Baik":
+            statistik.gizi.gizi_baik++;
+            break;
+          case "Berisiko Gizi Lebih":
+          case "Beresiko Gizi Lebih":
+            statistik.gizi.berisiko_gizi_lebih++;
+            break;
+          case "Gizi Lebih":
+            statistik.gizi.gizi_lebih++;
+            break;
+          case "Obesitas":
+            statistik.gizi.obesitas++;
+            break;
         }
       }
 

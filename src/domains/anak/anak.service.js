@@ -116,7 +116,8 @@ class AnakService extends BaseService {
           latestStatistik.status_lingkar_kepala;
         status_gizi_terakhir = latestStatistik.status_gizi;
 
-        status_prioritas = ZScoreUtil.overallStatusFromStatistik(latestStatistik);
+        status_prioritas =
+          ZScoreUtil.overallStatusFromStatistik(latestStatistik);
         tahap = ZScoreUtil.tahapFromBobot(status_prioritas?.bobot);
         tone = ZScoreUtil.toneFromBobot(status_prioritas?.bobot);
         perlu_perhatian = tahap != null && tahap !== "normal";
@@ -233,9 +234,9 @@ class AnakService extends BaseService {
           .toLowerCase()
           .trim();
         if (rawGender === "l" || rawGender === "laki-laki") {
-          gender = "LAKI_LAKI";
+          gender = "Laki-laki";
         } else if (rawGender === "p" || rawGender === "perempuan") {
-          gender = "PEREMPUAN";
+          gender = "Perempuan";
         }
 
         const birthDate = new Date(row[3]);
@@ -247,7 +248,8 @@ class AnakService extends BaseService {
 
         const beratVal = Number(row[8]);
         const tinggiVal = Number(row[9]);
-        const lilaVal = row[10] != null && row[10] !== "" ? Number(row[10]) : null;
+        const lilaVal =
+          row[10] != null && row[10] !== "" ? Number(row[10]) : null;
 
         const zScores = ZScoreUtil.computeAllZScores({
           berat: beratVal,
@@ -566,7 +568,17 @@ class AnakService extends BaseService {
 
   formatExportRow(data) {
     const nama = data.anak?.nama || "N/A";
-    const jk = data.anak?.gender || "N/A";
+    const rawGender = String(data.anak?.gender || "")
+      .toUpperCase()
+      .trim();
+    const jk =
+      rawGender === "LAKI_LAKI" ||
+      rawGender === "LAKI-LAKI" ||
+      rawGender === "L"
+        ? "Laki-laki"
+        : rawGender === "PEREMPUAN" || rawGender === "P"
+          ? "Perempuan"
+          : "N/A";
     const tglLahir = data.anak?.tanggal_lahir
       ? moment(data.anak.tanggal_lahir).format("YYYY-MM-DD")
       : "N/A";
@@ -574,9 +586,7 @@ class AnakService extends BaseService {
       data.anak?.nama_orang_tua || data.anak?.orangTua?.nama || "N/A";
     const posyandu = data.anak?.posyandu?.nama || "N/A";
     const alamat = data.anak?.posyandu?.alamat || "N/A";
-    const tglUkur = data.date
-      ? moment(data.date).format("YYYY-MM-DD")
-      : "N/A";
+    const tglUkur = data.date ? moment(data.date).format("YYYY-MM-DD") : "N/A";
     const berat = data.berat ?? "N/A";
     const tinggi = data.tinggi ?? "N/A";
     const lk = data.lingkar_kepala ?? "N/A";
