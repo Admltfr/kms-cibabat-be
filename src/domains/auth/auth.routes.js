@@ -99,6 +99,8 @@ class AuthRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/tenaga-kesehatan/register",
+      auth: true,
+      roles: [this.roles.ADMIN],
       schema: registerSchema,
       summary: "Register Tenaga Kesehatan",
       handler: this.controller.registerTenagaKesehatan,

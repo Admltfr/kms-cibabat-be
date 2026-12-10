@@ -11,6 +11,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/",
+      auth: true,
       summary: "Get All Posts",
       handler: this.controller.index,
     });
@@ -18,6 +19,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/",
+      auth: true,
       schema: createPostSchema,
       summary: "Create Post",
       handler: this.controller.store,
@@ -26,6 +28,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/orang-tua/:id",
+      auth: true,
       summary: "Get Posts by Parent ID",
       handler: this.controller.showByOrangTua,
     });
@@ -33,6 +36,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/tenaga-kesehatan/:id",
+      auth: true,
       summary: "Get Posts by Tenaga Kesehatan ID",
       handler: this.controller.showByTenagaKesehatan,
     });
@@ -40,6 +44,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/:id",
+      auth: true,
       summary: "Get Post By ID",
       handler: this.controller.show,
     });
@@ -47,6 +52,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "put",
       path: "/:id",
+      auth: true,
       schema: updatePostSchema,
       summary: "Update Post By ID",
       handler: this.controller.update,
@@ -55,6 +61,7 @@ class PostRoutes extends BaseRoutes {
     this.register({
       method: "delete",
       path: "/:id",
+      auth: true,
       summary: "Delete Post By ID",
       handler: this.controller.destroy,
     });

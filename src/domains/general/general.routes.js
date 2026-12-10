@@ -138,14 +138,18 @@ class GeneralRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/ganti",
+      auth: true,
       summary: "Fix Obesity Status in Database",
+      roles: [this.roles.ADMIN],
       handler: PostController.changeobesitas.bind(PostController),
     });
 
     this.register({
       method: "get",
       path: "/gantiLK",
+      auth: true,
       summary: "Fix Head Circumference Status in Database",
+      roles: [this.roles.ADMIN],
       handler: PostController.changestatusLK.bind(PostController),
     });
   }

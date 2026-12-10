@@ -11,6 +11,7 @@ class KategoriRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/",
+      auth: true,
       summary: "Get All Categories",
       handler: this.controller.index,
     });
@@ -18,6 +19,7 @@ class KategoriRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/",
+      auth: true,
       schema: kategoriSchema,
       summary: "Create Category",
       handler: this.controller.store,
@@ -26,6 +28,7 @@ class KategoriRoutes extends BaseRoutes {
     this.register({
       method: "put",
       path: "/:id",
+      auth: true,
       schema: kategoriSchema,
       summary: "Update Category By ID",
       handler: this.controller.update,
@@ -34,6 +37,7 @@ class KategoriRoutes extends BaseRoutes {
     this.register({
       method: "delete",
       path: "/:id",
+      auth: true,
       summary: "Delete Category By ID",
       handler: this.controller.destroy,
     });
