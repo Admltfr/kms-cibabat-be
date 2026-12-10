@@ -63,6 +63,8 @@ class AuthRoutes extends BaseRoutes {
       path: "/posyandu/register",
       schema: registerSchema,
       summary: "Register Kader Posyandu",
+      auth: true,
+      roles: [this.roles.ADMIN],
       handler: this.controller.registerKaderPosyandu,
     });
 
@@ -80,6 +82,8 @@ class AuthRoutes extends BaseRoutes {
       path: "/desa/register",
       schema: registerDesaSchema,
       summary: "Register Desa",
+      auth: true,
+      roles: [this.roles.ADMIN],
       handler: this.controller.registerDesa,
     });
 
@@ -105,6 +109,8 @@ class AuthRoutes extends BaseRoutes {
       path: "/tenaga-kesehatan/login",
       schema: loginSchema,
       summary: "Login Tenaga Kesehatan",
+      auth: true,
+      roles: [this.roles.ADMIN],
       handler: this.controller.loginTenagaKesehatan,
     });
 
@@ -114,6 +120,8 @@ class AuthRoutes extends BaseRoutes {
       path: "/admin/register",
       schema: registerSchema,
       summary: "Register Admin",
+      auth: true,
+      roles: [this.roles.ADMIN],
       handler: this.controller.registerAdmin,
     });
 
