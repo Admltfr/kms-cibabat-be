@@ -92,6 +92,8 @@ class GeneralRoutes extends BaseRoutes {
       method: "get",
       path: "/export-data-anak-csv",
       summary: "Export Data Anak CSV by Desa/Month/Year",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
       handler: AnakController.exportDataAnakCSV.bind(AnakController),
     });
 
@@ -99,6 +101,8 @@ class GeneralRoutes extends BaseRoutes {
       method: "get",
       path: "/export-data-anak-xls",
       summary: "Export Data Anak XLSX by Desa/Month/Year",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
       handler: AnakController.exportDataAnakXLS.bind(AnakController),
     });
 
@@ -106,6 +110,8 @@ class GeneralRoutes extends BaseRoutes {
       method: "get",
       path: "/export-data-anak-xlsx",
       summary: "Export Data Anak XLSX by Desa/Month/Year",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
       handler: AnakController.exportDataAnakXLS.bind(AnakController),
     });
 
@@ -113,6 +119,8 @@ class GeneralRoutes extends BaseRoutes {
       method: "get",
       path: "/approve-all-anak",
       summary: "Approve All Children",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
       handler: AnakController.approveAllAnak.bind(AnakController),
     });
 
@@ -121,6 +129,8 @@ class GeneralRoutes extends BaseRoutes {
       method: "get",
       path: "/statistik-gizi/:id",
       summary: "Get Statistik Gizi Desa",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.DESA],
       handler: DesaController.getStatistikDesa.bind(DesaController),
     });
 
