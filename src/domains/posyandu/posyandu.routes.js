@@ -26,8 +26,6 @@ class PosyanduRoutes extends BaseRoutes {
       method: "get",
       path: "/",
       summary: "Get All Posyandu",
-      auth: true,
-      roles: [this.roles.Admin, this.roles.Desa],
       handler: this.controller.index,
     });
 
