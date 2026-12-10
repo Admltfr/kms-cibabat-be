@@ -550,7 +550,7 @@ class AnakService extends BaseService {
   getExportHeaders() {
     return [
       "Nama",
-      "JK",
+      "Jenis Kelamin",
       "Tanggal Lahir",
       "Nama Orang Tua",
       "Posyandu",
