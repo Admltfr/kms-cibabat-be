@@ -10,7 +10,6 @@ class DesaRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/",
-      auth: true,
       summary: "Get Desa (Single Desa Scope)",
       handler: this.controller.index,
     });
