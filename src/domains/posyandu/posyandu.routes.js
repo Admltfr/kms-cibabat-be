@@ -34,6 +34,7 @@ class PosyanduRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/",
+      auth: true,
       schema: posyanduSchema,
       summary: "Create Posyandu",
       roles: [this.roles.ADMIN, this.roles.DESA],
