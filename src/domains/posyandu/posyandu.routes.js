@@ -27,7 +27,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/",
       summary: "Get All Posyandu",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.Desa],
       handler: this.controller.index,
     });
 
@@ -37,7 +37,7 @@ class PosyanduRoutes extends BaseRoutes {
       auth: true,
       schema: posyanduSchema,
       summary: "Create Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.Desa],
       handler: this.controller.store,
     });
 
@@ -47,7 +47,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/kader-posyandu",
       auth: true,
       summary: "Get All Kader Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.showKaderPosyandu,
     });
 
@@ -56,7 +56,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/kader-posyandu/:userId",
       auth: true,
       summary: "Delete Kader Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.Desa],
       handler: this.controller.deleteKaderPosyandu,
     });
 
@@ -65,7 +65,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/tenaga-kesehatan",
       auth: true,
       summary: "Get All Tenaga Kesehatan",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.showTenagaKesehatan,
     });
 
@@ -74,7 +74,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/tenaga-kesehatan/:userId",
       auth: true,
       summary: "Delete Tenaga Kesehatan",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.deleteTenagaKesehatan,
     });
 
@@ -84,7 +84,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/orang-tua",
       auth: true,
       summary: "Get Approved Orang Tua for Current Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.getApprovedOrangTua,
     });
 
@@ -93,7 +93,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/orang-tua/list",
       auth: true,
       summary: "Get All Orang Tua for Current Kader's Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.showOrangTuaList,
     });
 
@@ -103,7 +103,7 @@ class PosyanduRoutes extends BaseRoutes {
       auth: true,
       schema: approveOrangTuaSchema,
       summary: "Approve or Reject Orang Tua",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.approveOrangTua,
     });
 
@@ -157,7 +157,7 @@ class PosyanduRoutes extends BaseRoutes {
       auth: true,
       middlewares: [uploadExcel.single("file")],
       summary: "Import Children and Statistics from Excel/CSV",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.storeWithKaderPosyanduExcel.bind(AnakController),
     });
 
@@ -166,7 +166,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/data-anak/export-data-anak-csv",
       auth: true,
       summary: "Export Children in Posyandu to CSV",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.exportDataAnakCSV2.bind(AnakController),
     });
 
@@ -175,7 +175,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/export-data-anak-csv",
       auth: true,
       summary: "Export Posyandu Measurements CSV by Month/Year",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.exportDataAnakPosyanduCSV.bind(AnakController),
     });
 
@@ -184,7 +184,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/export-data-anak-xls",
       auth: true,
       summary: "Export Posyandu Measurements XLSX by Month/Year",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.exportDataAnakPosyanduXLS.bind(AnakController),
     });
 
@@ -193,7 +193,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/export-data-anak-xlsx",
       auth: true,
       summary: "Export Posyandu Measurements XLSX by Month/Year",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.exportDataAnakPosyanduXLS.bind(AnakController),
     });
 
@@ -202,7 +202,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/data-anak/belum-approve",
       auth: true,
       summary: "Get Unapproved Children in Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.getAnakBelumDisetujui.bind(AnakController),
     });
 
@@ -211,7 +211,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/belum-approve",
       auth: true,
       summary: "Get Unapproved Children in Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.getAnakBelumDisetujui.bind(AnakController),
     });
 
@@ -220,7 +220,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/belum-approve/:id/approve",
       auth: true,
       summary: "Approve Child in Posyandu",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: AnakController.approveAnak.bind(AnakController),
     });
 
@@ -307,7 +307,7 @@ class PosyanduRoutes extends BaseRoutes {
       auth: true,
       schema: posyanduSchema,
       summary: "Update Posyandu By ID",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.update,
     });
 
@@ -316,7 +316,7 @@ class PosyanduRoutes extends BaseRoutes {
       path: "/:id",
       auth: true,
       summary: "Delete Posyandu By ID",
-      roles: [this.roles.ADMIN, this.roles.DESA, this.roles.KADER_POSYANDU],
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
       handler: this.controller.destroy,
     });
   }
