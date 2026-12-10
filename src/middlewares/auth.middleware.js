@@ -50,8 +50,6 @@ class AuthMiddleware {
           return next(BaseError.notFound("User Not Found"));
         }
 
-        delete perangkat.password;
-
         req.user = perangkat;
         req.user.role = this.roles.Desa;
         req.user.account_type = "perangkat_desa";
@@ -66,8 +64,6 @@ class AuthMiddleware {
           posyandu: true,
         },
       });
-
-      delete user.password;
 
       if (!user) {
         logger.warn(`User with ID ${decoded.id} not found in database`);
