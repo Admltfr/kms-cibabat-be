@@ -20,7 +20,7 @@ class DesaRoutes extends BaseRoutes {
       path: "/statistik-gizi/:id",
       summary: "Get Statistik Gizi Desa",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.Desa],
       handler: this.controller.getStatistikDesa,
     });
   }
