@@ -93,7 +93,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/export-data-anak-csv",
       summary: "Export Data Anak CSV by Desa/Month/Year",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.KaderPosyandu, this.roles.Desa],
       handler: AnakController.exportDataAnakCSV.bind(AnakController),
     });
 
@@ -102,7 +102,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/export-data-anak-xls",
       summary: "Export Data Anak XLSX by Desa/Month/Year",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.KaderPosyandu, this.roles.Desa],
       handler: AnakController.exportDataAnakXLS.bind(AnakController),
     });
 
@@ -111,7 +111,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/export-data-anak-xlsx",
       summary: "Export Data Anak XLSX by Desa/Month/Year",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.KaderPosyandu, this.roles.Desa],
       handler: AnakController.exportDataAnakXLS.bind(AnakController),
     });
 
@@ -120,7 +120,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/approve-all-anak",
       summary: "Approve All Children",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.KADER_POSYANDU, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.KaderPosyandu, this.roles.Desa],
       handler: AnakController.approveAllAnak.bind(AnakController),
     });
 
@@ -130,7 +130,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/statistik-gizi/:id",
       summary: "Get Statistik Gizi Desa",
       auth: true,
-      roles: [this.roles.ADMIN, this.roles.DESA],
+      roles: [this.roles.Admin, this.roles.Desa],
       handler: DesaController.getStatistikDesa.bind(DesaController),
     });
 
@@ -140,7 +140,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/ganti",
       auth: true,
       summary: "Fix Obesity Status in Database",
-      roles: [this.roles.ADMIN],
+      roles: [this.roles.Admin],
       handler: PostController.changeobesitas.bind(PostController),
     });
 
@@ -149,7 +149,7 @@ class GeneralRoutes extends BaseRoutes {
       path: "/gantiLK",
       auth: true,
       summary: "Fix Head Circumference Status in Database",
-      roles: [this.roles.ADMIN],
+      roles: [this.roles.Admin],
       handler: PostController.changestatusLK.bind(PostController),
     });
   }
