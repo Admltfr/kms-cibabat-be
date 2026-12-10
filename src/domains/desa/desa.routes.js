@@ -10,6 +10,7 @@ class DesaRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/",
+      auth: true,
       summary: "Get Desa (Single Desa Scope)",
       handler: this.controller.index,
     });
@@ -18,6 +19,8 @@ class DesaRoutes extends BaseRoutes {
       method: "get",
       path: "/statistik-gizi/:id",
       summary: "Get Statistik Gizi Desa",
+      auth: true,
+      roles: [this.roles.ADMIN, this.roles.DESA],
       handler: this.controller.getStatistikDesa,
     });
   }

@@ -9,7 +9,7 @@ const tempDir = path.join(process.cwd(), "public", "temp");
 fs.ensureDirSync(imageDir);
 fs.ensureDirSync(tempDir);
 
-const imageMimeTypes = /jpeg|jpg|png|gif|svg/;
+const imageMimeTypes = /jpeg|jpg|png/;
 
 const imageFileFilter = (req, file, cb) => {
   const ext = path.extname(file.originalname).toLowerCase();
@@ -19,7 +19,7 @@ const imageFileFilter = (req, file, cb) => {
   } else {
     cb(
       BaseError.unprocessable(
-        `Invalid file type. Only JPEG, JPG, PNG, GIF, and SVG files are allowed.`,
+        `Invalid file type. Only JPEG, JPG, and PNG files are allowed.`,
       ),
       false,
     );

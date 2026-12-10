@@ -11,6 +11,7 @@ class CommentRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/",
+      auth: true,
       summary: "Get All Comments",
       handler: this.controller.indexComment,
     });
@@ -18,6 +19,7 @@ class CommentRoutes extends BaseRoutes {
     this.register({
       method: "post",
       path: "/",
+      auth: true,
       schema: createCommentSchema,
       summary: "Create Comment",
       handler: this.controller.storeComment,
@@ -26,6 +28,7 @@ class CommentRoutes extends BaseRoutes {
     this.register({
       method: "get",
       path: "/:id",
+      auth: true,
       summary: "Get Comment By ID",
       handler: this.controller.showComment,
     });
@@ -33,6 +36,7 @@ class CommentRoutes extends BaseRoutes {
     this.register({
       method: "delete",
       path: "/:id",
+      auth: true,
       summary: "Delete Comment By ID",
       handler: this.controller.destroyComment,
     });

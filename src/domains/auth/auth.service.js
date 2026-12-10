@@ -253,7 +253,8 @@ class AuthService extends BaseService {
           no_hp: no_hp || null,
           alamat: alamat || null,
           id_desa: resolvedDesaId,
-          status: status !== undefined && status !== null ? Boolean(status) : true,
+          status:
+            status !== undefined && status !== null ? Boolean(status) : true,
         },
         include: {
           desa: {
