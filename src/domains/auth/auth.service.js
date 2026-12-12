@@ -153,16 +153,20 @@ class AuthService extends BaseService {
       );
     }
 
-    const isMatch = await matchPassword(password, user.password);
-    if (!isMatch) {
+    const userRole = user.role ? user.role.role : null;
+
+    if (expectedRole && userRole !== expectedRole) {
       throw this.error.badRequest(
         "Periksa kembali username/email dan password",
       );
     }
 
-    const userRole = user.role ? user.role.role : null;
-
-    if (expectedRole && userRole !== expectedRole) {
+    const isMatch = await matchPassword(
+      password,
+      user.password,
+      userRole === Roles.Admin,
+    );
+    if (!isMatch) {
       throw this.error.badRequest(
         "Periksa kembali username/email dan password",
       );
