@@ -1,6 +1,81 @@
 import BaseService from "../../common/base_classes/base-service.js";
 import ZScoreUtil from "../../utils/zscore.util.js";
 
+const BOBOT_STATUS = {
+  // 1 - 4 : Darurat
+  "Gizi Buruk": 1,
+  "Sangat Kurus": 2,
+  Obesitas: 3,
+  Mikrosefali: 4,
+  Makrosefali: 4,
+
+  // 5 - 9 : Perlu Intervensi
+  "Sangat Pendek": 5,
+  "Gizi Kurang": 6,
+  Kurus: 7,
+  Pendek: 8,
+  "Gizi Lebih": 9,
+
+  // 10 - 12 : Waspada
+  "Berisiko Gizi Lebih": 10,
+  "Beresiko Gizi Lebih": 10,
+  Gemuk: 11,
+  Tinggi: 12,
+
+  // 13 : Normal
+  Normal: 13,
+  "Gizi Baik": 13,
+};
+
+function createEmptyStatistik(id_posyandu, nama_posyandu) {
+  return {
+    id_posyandu,
+    nama_posyandu,
+    jumlah_anak: 0,
+    tahap: {
+      darurat: 0,
+      intervensi: 0,
+      waspada: 0,
+      normal: 0,
+    },
+    berat_badan: {
+      gemuk: 0,
+      normal: 0,
+      kurus: 0,
+      sangat_kurus: 0,
+    },
+    tinggi_badan: {
+      tinggi: 0,
+      normal: 0,
+      pendek: 0,
+      sangat_pendek: 0,
+    },
+    lingkar_kepala: {
+      makrosefali: 0,
+      normal: 0,
+      mikrosefali: 0,
+    },
+    gizi: {
+      gizi_buruk: 0,
+      gizi_kurang: 0,
+      gizi_baik: 0,
+      berisiko_gizi_lebih: 0,
+      gizi_lebih: 0,
+      obesitas: 0,
+    },
+  };
+}
+
+function tentukanTahapAnak(statuses) {
+  const bobotList = statuses.map((status) => BOBOT_STATUS[status] ?? 13);
+  const bobotTerkecil = Math.min(...bobotList);
+
+  if (bobotTerkecil <= 4) return "darurat";
+  if (bobotTerkecil <= 9) return "intervensi";
+  if (bobotTerkecil <= 12) return "waspada";
+  return "normal";
+}
+
 class DesaService extends BaseService {
   constructor() {
     super();
@@ -29,37 +104,7 @@ class DesaService extends BaseService {
     const fiveNineMonthsAgo = new Date();
     fiveNineMonthsAgo.setMonth(fiveNineMonthsAgo.getMonth() - 60);
 
-    const total = {
-      id_posyandu: null,
-      nama_posyandu: "Total Semua Posyandu",
-      jumlah_anak: 0,
-      berat_badan: {
-        gemuk: 0,
-        normal: 0,
-        kurus: 0,
-        sangat_kurus: 0,
-      },
-      tinggi_badan: {
-        tinggi: 0,
-        normal: 0,
-        pendek: 0,
-        sangat_pendek: 0,
-      },
-      lingkar_kepala: {
-        makrosefali: 0,
-        normal: 0,
-        mikrosefali: 0,
-      },
-      gizi: {
-        gizi_buruk: 0,
-        gizi_kurang: 0,
-        gizi_baik: 0,
-        berisiko_gizi_lebih: 0,
-        gizi_lebih: 0,
-        obesitas: 0,
-      },
-    };
-
+    const total = createEmptyStatistik(null, "Total Semua Posyandu");
     const response = [];
 
     for (const posyandu of desa.posyandu) {
@@ -73,36 +118,8 @@ class DesaService extends BaseService {
         },
       });
 
-      const statistik = {
-        id_posyandu: posyandu.id,
-        nama_posyandu: posyandu.nama,
-        jumlah_anak: anakList.length,
-        berat_badan: {
-          gemuk: 0,
-          normal: 0,
-          kurus: 0,
-          sangat_kurus: 0,
-        },
-        tinggi_badan: {
-          tinggi: 0,
-          normal: 0,
-          pendek: 0,
-          sangat_pendek: 0,
-        },
-        lingkar_kepala: {
-          makrosefali: 0,
-          normal: 0,
-          mikrosefali: 0,
-        },
-        gizi: {
-          gizi_buruk: 0,
-          gizi_kurang: 0,
-          gizi_baik: 0,
-          berisiko_gizi_lebih: 0,
-          gizi_lebih: 0,
-          obesitas: 0,
-        },
-      };
+      const statistik = createEmptyStatistik(posyandu.id, posyandu.nama);
+      statistik.jumlah_anak = anakList.length;
 
       for (const anak of anakList) {
         const latestStatistik = await this.db.statistikAnak.findFirst({
@@ -183,9 +200,21 @@ class DesaService extends BaseService {
             statistik.gizi.obesitas++;
             break;
         }
+
+        // TAHAP PRIORITAS ANAK
+        const tahapAnak = tentukanTahapAnak([
+          latestStatistik.status_berat_badan,
+          latestStatistik.status_tinggi_badan,
+          latestStatistik.status_lingkar_kepala,
+          statusGizi,
+        ]);
+        statistik.tahap[tahapAnak]++;
       }
 
       total.jumlah_anak += statistik.jumlah_anak;
+      for (const k of Object.keys(total.tahap)) {
+        total.tahap[k] += statistik.tahap[k];
+      }
       for (const k of Object.keys(total.berat_badan)) {
         total.berat_badan[k] += statistik.berat_badan[k];
       }
