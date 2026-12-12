@@ -100,7 +100,8 @@ export const TAHAP = {
 const URUTAN_INDIKATOR = ["gizi", "lku", "tbu", "bbu"];
 
 function isZ(z) {
-  return z != null && Number.isFinite(Number(z));
+  if (z == null || z === "") return false;
+  return Number.isFinite(Number(z));
 }
 
 function isMale(gender) {
@@ -110,7 +111,9 @@ function isMale(gender) {
 }
 
 function monthDiff(start, end) {
-  return moment(end).diff(moment(start), "months");
+  return moment(end)
+    .startOf("day")
+    .diff(moment(start).startOf("day"), "months");
 }
 
 function zFromReference(value, ref) {
@@ -182,7 +185,8 @@ class ZScoreUtil {
     tanggalLahir,
     tanggalPengukuran,
   }) {
-    if (lingkarKepala == null || !tanggalLahir || !tanggalPengukuran) return null;
+    if (lingkarKepala == null || !tanggalLahir || !tanggalPengukuran)
+      return null;
     const umur = monthDiff(tanggalLahir, tanggalPengukuran);
     const dataset = isMale(gender) ? lkPria : lkPerempuan;
     return zFromReference(lingkarKepala, findByBulan(dataset, umur));
@@ -195,7 +199,12 @@ class ZScoreUtil {
     tanggalLahir,
     tanggalPengukuran,
   }) {
-    if (berat == null || tinggi == null || !tanggalLahir || !tanggalPengukuran) {
+    if (
+      berat == null ||
+      tinggi == null ||
+      !tanggalLahir ||
+      !tanggalPengukuran
+    ) {
       return null;
     }
     const umur = monthDiff(tanggalLahir, tanggalPengukuran);
@@ -204,9 +213,9 @@ class ZScoreUtil {
 
     let dataset;
     if (isMale(gender)) {
-      dataset = umur <= 24 ? bbtbPria24 : bbtbPria60;
+      dataset = umur < 24 ? bbtbPria24 : bbtbPria60;
     } else {
-      dataset = umur <= 24 ? bbtbPerempuan24 : bbtbPerempuan60;
+      dataset = umur < 24 ? bbtbPerempuan24 : bbtbPerempuan60;
     }
     return zFromReference(berat, findByPb(dataset, pb));
   }
