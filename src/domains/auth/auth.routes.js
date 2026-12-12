@@ -63,8 +63,6 @@ class AuthRoutes extends BaseRoutes {
       path: "/posyandu/register",
       schema: registerSchema,
       summary: "Register Kader Posyandu",
-      auth: true,
-      roles: [this.roles.Admin],
       handler: this.controller.registerKaderPosyandu,
     });
 
