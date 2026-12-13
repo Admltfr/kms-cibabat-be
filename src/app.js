@@ -9,7 +9,6 @@ import routes from "./routes.js";
 import BaseError from "./common/base_classes/base-error.js";
 import logger from "./utils/logger.util.js";
 import setupSwagger from "./common/docs/swagger.js";
-import { initScheduledTasks } from "./crons/delete-anak.cron.js";
 
 class ExpressApplication {
   constructor(port) {
@@ -18,7 +17,6 @@ class ExpressApplication {
     this.setupMiddleware();
     this.setupRoutes(routes);
     this.setupErrorHandler();
-    initScheduledTasks();
   }
 
   setupMiddleware() {
