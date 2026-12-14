@@ -21,10 +21,7 @@ class OrangTuaService extends BaseService {
       deleted_at: null,
     };
 
-    if (
-      currentUser.role === Roles.KaderPosyandu &&
-      currentUser.id_posyandu
-    ) {
+    if (currentUser.role === Roles.KaderPosyandu && currentUser.id_posyandu) {
       where.id_posyandu = currentUser.id_posyandu;
     }
 
@@ -156,7 +153,9 @@ class OrangTuaService extends BaseService {
     }
 
     const nextUsername =
-      updateData.username !== undefined ? updateData.username : existing.username;
+      updateData.username !== undefined
+        ? updateData.username
+        : existing.username;
     const nextEmail =
       updateData.email !== undefined ? updateData.email : existing.email;
 
@@ -198,10 +197,15 @@ class OrangTuaService extends BaseService {
     }
 
     await this.db.$transaction(async (tx) => {
-      await tx.anak.updateMany({
+      const jumlahAnak = await tx.anak.count({
         where: { id_orang_tua: userId },
-        data: { id_orang_tua: null },
       });
+
+      if (jumlahAnak > 0) {
+        throw this.error.badRequest(
+          "Orang tua tidak dapat dihapus karena masih memiliki data anak",
+        );
+      }
 
       await tx.user.delete({
         where: { id: userId },

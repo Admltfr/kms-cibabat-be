@@ -647,6 +647,41 @@ class AnakService extends BaseService {
     xlsx.utils.book_append_sheet(workbook, worksheet, "Data Anak");
     return xlsx.write(workbook, { type: "buffer", bookType: "xlsx" });
   }
+
+  getOlderThanFiveYearsCutoff() {
+    const cutoff = moment().tz("Asia/Jakarta").subtract(60, "months");
+
+    return new Date(Date.UTC(cutoff.year(), cutoff.month(), cutoff.date()));
+  }
+
+  async deleteAnakOlderThanFiveYears() {
+    const cutoff = this.getOlderThanFiveYearsCutoff();
+
+    return this.db.$transaction(async (tx) => {
+      const anak = await tx.anak.findMany({
+        where: {
+          tanggal_lahir: { lt: cutoff },
+        },
+        select: { id: true },
+      });
+
+      const ids = anak.map((item) => item.id);
+
+      if (ids.length === 0) {
+        return 0;
+      }
+
+      await tx.statistikAnak.deleteMany({
+        where: { id_anak: { in: ids } },
+      });
+
+      const result = await tx.anak.deleteMany({
+        where: { id: { in: ids } },
+      });
+
+      return result.count;
+    });
+  }
 }
 
 export default new AnakService();
