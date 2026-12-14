@@ -56,12 +56,20 @@ class AnakController extends BaseController {
 
   approveAnak = async (req, res) => {
     await this.service.approveAnak(req.params.id);
-    return this.response.success(res, [], "Data anak berhasil disetujui (status = true).");
+    return this.response.success(
+      res,
+      [],
+      "Data anak berhasil disetujui (status = true).",
+    );
   };
 
   approveAllAnak = async (req, res) => {
     await this.service.approveAllAnak();
-    return this.response.success(res, [], "Semua data anak berhasil disetujui (status = true).");
+    return this.response.success(
+      res,
+      [],
+      "Semua data anak berhasil disetujui (status = true).",
+    );
   };
 
   exportDataAnakCSV2 = async (req, res) => {
@@ -69,7 +77,10 @@ class AnakController extends BaseController {
     res.setHeader("Content-Type", "text/csv");
     res.setHeader("Content-Disposition", "attachment; filename=data-anak.csv");
     res.setHeader("Pragma", "no-cache");
-    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader(
+      "Cache-Control",
+      "must-revalidate, post-check=0, pre-check=0",
+    );
     res.setHeader("Expires", "0");
     return res.send(csv);
   };
@@ -77,16 +88,26 @@ class AnakController extends BaseController {
   exportDataAnakCSV = async (req, res) => {
     const { desa, bulan, tahun, id } = req.query;
     if (!desa || !bulan || !tahun) {
-      throw this.error.badRequest("Parameter desa, bulan, dan tahun harus diisi");
+      throw this.error.badRequest(
+        "Parameter desa, bulan, dan tahun harus diisi",
+      );
     }
 
-    const collection = await this.service.getExportCollection(desa, bulan, tahun, id);
+    const collection = await this.service.getExportCollection(
+      desa,
+      bulan,
+      tahun,
+      id,
+    );
     const csv = this.service.generateCSV(collection);
 
     res.setHeader("Content-Type", "text/csv");
     res.setHeader("Content-Disposition", "attachment; filename=data-anak.csv");
     res.setHeader("Pragma", "no-cache");
-    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader(
+      "Cache-Control",
+      "must-revalidate, post-check=0, pre-check=0",
+    );
     res.setHeader("Expires", "0");
     return res.send(csv);
   };
@@ -94,10 +115,17 @@ class AnakController extends BaseController {
   exportDataAnakXLS = async (req, res) => {
     const { desa, bulan, tahun, id } = req.query;
     if (!desa || !bulan || !tahun) {
-      throw this.error.badRequest("Parameter desa, bulan, dan tahun harus diisi");
+      throw this.error.badRequest(
+        "Parameter desa, bulan, dan tahun harus diisi",
+      );
     }
 
-    const collection = await this.service.getExportCollection(desa, bulan, tahun, id);
+    const collection = await this.service.getExportCollection(
+      desa,
+      bulan,
+      tahun,
+      id,
+    );
     const buffer = this.service.generateXLSX(collection);
 
     res.setHeader(
@@ -106,7 +134,10 @@ class AnakController extends BaseController {
     );
     res.setHeader("Content-Disposition", "attachment; filename=data-anak.xlsx");
     res.setHeader("Pragma", "no-cache");
-    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader(
+      "Cache-Control",
+      "must-revalidate, post-check=0, pre-check=0",
+    );
     res.setHeader("Expires", "0");
     return res.send(buffer);
   };
@@ -129,9 +160,15 @@ class AnakController extends BaseController {
     const csv = this.service.generateCSV(collection);
 
     res.setHeader("Content-Type", "text/csv");
-    res.setHeader("Content-Disposition", "attachment; filename=data-anak-posyandu.csv");
+    res.setHeader(
+      "Content-Disposition",
+      "attachment; filename=data-anak-posyandu.csv",
+    );
     res.setHeader("Pragma", "no-cache");
-    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader(
+      "Cache-Control",
+      "must-revalidate, post-check=0, pre-check=0",
+    );
     res.setHeader("Expires", "0");
     return res.send(csv);
   };
@@ -162,9 +199,34 @@ class AnakController extends BaseController {
       "attachment; filename=data-anak-posyandu.xlsx",
     );
     res.setHeader("Pragma", "no-cache");
-    res.setHeader("Cache-Control", "must-revalidate, post-check=0, pre-check=0");
+    res.setHeader(
+      "Cache-Control",
+      "must-revalidate, post-check=0, pre-check=0",
+    );
     res.setHeader("Expires", "0");
     return res.send(buffer);
+  };
+
+  deleteAnakOlderThanFiveYears = async (req, res) => {
+    if (req.body?.confirm == false) {
+      return this.response.success(
+        res,
+        { deleted: 0 },
+        "Penghapusan dibatalkan. Tidak ada data yang dihapus.",
+      );
+    }
+
+    if (req.body?.confirm !== true) {
+      throw this.error.badRequest("Konfirmasi penghapusan wajib diisi");
+    }
+
+    const deletedCount = await this.service.deleteAnakOlderThanFiveYears();
+
+    return this.response.success(
+      res,
+      { deleted: deletedCount },
+      `${deletedCount} data anak berhasil dihapus`,
+    );
   };
 }
 

@@ -15,11 +15,17 @@ const posyanduSchema = Joi.object({
 });
 
 const approveOrangTuaSchema = Joi.object({
-  status: Joi.alternatives().try(
-    Joi.number().valid(0, 1),
-    Joi.string().valid("0", "1"),
-    Joi.boolean(),
-  ).required(),
+  status: Joi.alternatives()
+    .try(Joi.number().valid(0, 1), Joi.string().valid("0", "1"), Joi.boolean())
+    .required(),
 });
 
-export { posyanduSchema, approveOrangTuaSchema };
+const deleteAnakOlderThanFiveYearsSchema = Joi.object({
+  confirm: Joi.boolean().required(),
+});
+
+export {
+  posyanduSchema,
+  approveOrangTuaSchema,
+  deleteAnakOlderThanFiveYearsSchema,
+};

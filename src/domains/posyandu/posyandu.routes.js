@@ -3,7 +3,11 @@ import AnakController from "../anak/anak.controller.js";
 import StatistikController from "../statistik/statistik.controller.js";
 import OrangTuaController from "../orang-tua/orang-tua.controller.js";
 import BaseRoutes from "../../common/base_classes/base-routes.js";
-import { posyanduSchema, approveOrangTuaSchema } from "./posyandu.schema.js";
+import {
+  posyanduSchema,
+  approveOrangTuaSchema,
+  deleteAnakOlderThanFiveYearsSchema,
+} from "./posyandu.schema.js";
 import { updateOrangTuaSchema } from "../orang-tua/orang-tua.schema.js";
 import {
   createAnakByKaderSchema,
@@ -147,6 +151,16 @@ class PosyanduRoutes extends BaseRoutes {
       schema: createAnakByKaderSchema,
       summary: "Create Child by Kader",
       handler: AnakController.storeWithKaderPosyandu.bind(AnakController),
+    });
+
+    this.register({
+      method: "post",
+      path: "/data-anak/lebih-5-tahun/delete",
+      auth: true,
+      roles: [this.roles.Admin, this.roles.Desa, this.roles.KaderPosyandu],
+      summary: "Delete Children Older Than Five Years",
+      handler: AnakController.deleteAnakOlderThanFiveYears.bind(AnakController),
+      schema: deleteAnakOlderThanFiveYearsSchema,
     });
 
     this.register({
