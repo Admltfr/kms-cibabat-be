@@ -25,6 +25,19 @@ class PosyanduService extends BaseService {
       throw this.error.badRequest("Desa tidak ditemukan");
     }
 
+    const existingPosyandu = await this.db.posyandu.findFirst({
+      where: {
+        id_desa: Number(id_desa),
+        nama,
+      },
+    });
+
+    if (existingPosyandu) {
+      throw this.error.badRequest(
+        "Nama posyandu sudah digunakan di kelurahan ini",
+      );
+    }
+
     const posyandu = await this.db.posyandu.create({
       data: {
         nama,
@@ -64,6 +77,18 @@ class PosyanduService extends BaseService {
     }
 
     const { id_desa, nama, alamat, latitude, longitude } = body;
+
+    const duplicatePosyandu = await this.db.posyandu.findFirst({
+      where: {
+        id_desa: Number(id_desa),
+        nama,
+        NOT: { id: posyanduId },
+      },
+    });
+
+    if (duplicatePosyandu) {
+      throw this.error.badRequest("Nama posyandu sudah digunakan di desa ini");
+    }
 
     const updated = await this.db.posyandu.update({
       where: { id: posyanduId },
