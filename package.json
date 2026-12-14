@@ -18,7 +18,7 @@
     "cron:delete-anak": "node src/crons/delete-anak.cron.js"
   },
   "dependencies": {
-    "@prisma/client": "^6.19.2",
+    "@prisma/client": "^6.7.0",
     "axios": "^1.17.0",
     "bcryptjs": "^3.0.2",
     "capitalize": "^2.0.4",
@@ -38,12 +38,12 @@
     "node-cron": "^3.0.3",
     "nodemailer": "^9.0.3",
     "pdfkit": "^0.19.1",
-    "prisma": "^6.19.2",
     "swagger-ui-express": "^5.0.1",
     "winston": "^3.17.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
-    "nodemon": "^3.1.9"
+    "nodemon": "^3.1.9",
+    "prisma": "^6.7.0"
   }
 }

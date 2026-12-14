@@ -52,11 +52,11 @@ model Desa {
   updated_at DateTime  @updatedAt
   deleted_at DateTime?
 
-  users                User[]
-  akun_perangkat_desa  AkunPerangkatDesa[]
-  posyandu             Posyandu[]
-  anak                 Anak[]
-  reminders            Reminder[]
+  users               User[]
+  akun_perangkat_desa AkunPerangkatDesa[]
+  posyandu            Posyandu[]
+  anak                Anak[]
+  reminders           Reminder[]
 
   @@map("data_desa")
 }
@@ -120,7 +120,7 @@ model Anak {
 
   desa      Desa?           @relation(fields: [id_desa], references: [id], onDelete: Cascade)
   posyandu  Posyandu?       @relation(fields: [id_posyandu], references: [id], onDelete: Cascade)
-  orangTua  User?           @relation(fields: [id_orang_tua], references: [id], onDelete: SetNull)
+  orangTua  User?           @relation(fields: [id_orang_tua], references: [id], onDelete: Restrict)
   statistik StatistikAnak[]
 
   @@map("data_anak")
