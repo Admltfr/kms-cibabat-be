@@ -38,6 +38,21 @@ class AnakService extends BaseService {
   async storeWithOrangTua(orangTua, body) {
     const { nama, panggilan, tanggal_lahir, alamat, gender, image } = body;
 
+    const namaAnakTrimmed = nama.trim();
+
+    const existingAnak = await this.db.anak.findFirst({
+      where: {
+        id_posyandu: orangTua.id_posyandu,
+        nama: { equals: namaAnakTrimmed, mode: "insensitive" },
+      },
+    });
+
+    if (existingAnak) {
+      throw this.error.badRequest(
+        "Nama ini sudah terdaftar. Silakan masukkan nama lengkap, misalnya dengan menambahkan nama tengah atau nama keluarga, agar mudah dibedakan.",
+      );
+    }
+
     const anak = await this.db.anak.create({
       data: {
         nama,
@@ -189,6 +204,21 @@ class AnakService extends BaseService {
       image,
       id_orang_tua,
     } = body;
+
+    const namaAnakTrimmed = nama.trim();
+
+    const existingAnak = await this.db.anak.findFirst({
+      where: {
+        id_posyandu: kader.id_posyandu,
+        nama: { equals: namaAnakTrimmed, mode: "insensitive" },
+      },
+    });
+
+    if (existingAnak) {
+      throw this.error.badRequest(
+        "Nama ini sudah terdaftar. Silakan masukkan nama lengkap, misalnya dengan menambahkan nama tengah atau nama keluarga, agar mudah dibedakan.",
+      );
+    }
 
     const anak = await this.db.anak.create({
       data: {

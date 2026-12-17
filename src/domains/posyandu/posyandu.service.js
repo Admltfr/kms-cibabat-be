@@ -25,10 +25,12 @@ class PosyanduService extends BaseService {
       throw this.error.badRequest("Desa tidak ditemukan");
     }
 
+    const namaPosyandu = nama.trim();
+
     const existingPosyandu = await this.db.posyandu.findFirst({
       where: {
         id_desa: Number(id_desa),
-        nama,
+        nama: { equals: namaPosyandu, mode: "insensitive" },
       },
     });
 
