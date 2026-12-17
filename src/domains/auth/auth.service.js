@@ -284,6 +284,41 @@ class AuthService extends BaseService {
       };
     }
 
+    if (roleName === Roles.OrangTua && id_posyandu) {
+      const namaOrtu = nama.trim();
+
+      const existingParent = await this.db.user.findFirst({
+        where: {
+          nama: { equals: namaOrtu, mode: "insensitive" },
+          id_posyandu: Number(id_posyandu),
+          role: { role: Roles.OrangTua },
+        },
+      });
+
+      if (existingParent) {
+        throw this.error.badRequest(
+          `Nama "${namaOrtu}" sudah terdaftar di Posyandu ini. Jika orangnya berbeda, tambahkan nama tengah atau nama keluarga agar dapat dibedakan.`,
+        );
+      }
+    }
+
+    if (roleName === Roles.KaderPosyandu && id_posyandu) {
+      const namaKader = nama.trim();
+
+      const existingKader = await this.db.user.findFirst({
+        where: {
+          nama: { equals: namaKader, mode: "insensitive" },
+          id_posyandu: Number(id_posyandu),
+          role: { role: Roles.KaderPosyandu },
+        },
+      });
+      if (existingKader) {
+        throw this.error.badRequest(
+          `Nama "${namaKader}" sudah terdaftar di Posyandu ini. Jika orangnya berbeda, tambahkan nama tengah atau nama keluarga agar dapat dibedakan.`,
+        );
+      }
+    }
+
     if (email) {
       const existingEmail = await this.db.user.findFirst({
         where: { email },
