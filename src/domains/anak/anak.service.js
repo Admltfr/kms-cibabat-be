@@ -43,7 +43,7 @@ class AnakService extends BaseService {
     const existingAnak = await this.db.anak.findFirst({
       where: {
         id_posyandu: orangTua.id_posyandu,
-        nama: { equals: namaAnakTrimmed, mode: "insensitive" },
+        nama: { equals: namaAnakTrimmed },
       },
     });
 
@@ -210,7 +210,7 @@ class AnakService extends BaseService {
     const existingAnak = await this.db.anak.findFirst({
       where: {
         id_posyandu: kader.id_posyandu,
-        nama: { equals: namaAnakTrimmed, mode: "insensitive" },
+        nama: { equals: namaAnakTrimmed },
       },
     });
 

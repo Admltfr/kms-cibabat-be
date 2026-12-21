@@ -289,7 +289,7 @@ class AuthService extends BaseService {
 
       const existingParent = await this.db.user.findFirst({
         where: {
-          nama: { equals: namaOrtu, mode: "insensitive" },
+          nama: { equals: namaOrtu },
           id_posyandu: Number(id_posyandu),
           role: { role: Roles.OrangTua },
         },
@@ -307,7 +307,7 @@ class AuthService extends BaseService {
 
       const existingKader = await this.db.user.findFirst({
         where: {
-          nama: { equals: namaKader, mode: "insensitive" },
+          nama: { equals: namaKader },
           id_posyandu: Number(id_posyandu),
           role: { role: Roles.KaderPosyandu },
         },
