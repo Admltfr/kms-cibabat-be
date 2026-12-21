@@ -30,7 +30,7 @@ class PosyanduService extends BaseService {
     const existingPosyandu = await this.db.posyandu.findFirst({
       where: {
         id_desa: Number(id_desa),
-        nama: { equals: namaPosyandu, mode: "insensitive" },
+        nama: { equals: namaPosyandu },
       },
     });
 
